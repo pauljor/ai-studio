@@ -1,0 +1,10 @@
+{
+  "description": "No GPU: your own pictures and music, Kokoro voice",
+  "settings": {
+    "providers": {
+      "video": "library",
+      "music": "library"
+    },
+    "scene_media": "image"
+  }
+}

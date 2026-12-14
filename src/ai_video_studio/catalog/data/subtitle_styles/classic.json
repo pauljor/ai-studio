@@ -1,0 +1,13 @@
+{
+  "label": "Classic",
+  "font": "Arial",
+  "size": 0.06,
+  "bold": true,
+  "color": "#FFFFFF",
+  "outline_color": "#101010",
+  "outline": 0.07,
+  "box": false,
+  "position": "bottom",
+  "uppercase": false,
+  "max_chars": 42
+}

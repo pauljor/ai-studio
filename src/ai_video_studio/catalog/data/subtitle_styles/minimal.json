@@ -1,0 +1,13 @@
+{
+  "label": "Minimal",
+  "font": "Arial",
+  "size": 0.045,
+  "bold": false,
+  "color": "#FFFFFF",
+  "outline_color": "#101010",
+  "outline": 0.04,
+  "box": false,
+  "position": "bottom",
+  "uppercase": false,
+  "max_chars": 42
+}

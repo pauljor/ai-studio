@@ -1,0 +1,10 @@
+{
+  "label": "Dialogue-driven",
+  "beats": [
+    "setting",
+    "exchange",
+    "turn",
+    "resolution"
+  ],
+  "dialogue": true
+}

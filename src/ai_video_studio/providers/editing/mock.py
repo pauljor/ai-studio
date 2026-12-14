@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from ai_video_studio.models import RenderSpec, Timeline
+from ai_video_studio.models import RenderSpec, SoundCue, Timeline
 from ai_video_studio.providers.base import Availability, EditingProvider
 from ai_video_studio.utils.files import write_json
 
@@ -21,20 +22,45 @@ class MockEditingProvider(EditingProvider):
         write_json(output, {"mock": True, "step": step, **details})
         return output
 
-    def assemble_video(self, timeline: Timeline, spec: RenderSpec, output: Path) -> Path:
+    def compose_scene(
+        self, source: Path, duration: float, movement: str, spec: RenderSpec, output: Path
+    ) -> Path:
+        return self._record(
+            output,
+            "compose_scene",
+            {"source": source.name, "duration": round(duration, 3), "movement": movement},
+        )
+
+    def assemble_video(
+        self, clips: Sequence[Path], timeline: Timeline, spec: RenderSpec, output: Path
+    ) -> Path:
         return self._record(
             output,
             "assemble_video",
-            {"duration": timeline.duration, "scenes": [s.scene_id for s in timeline.scenes]},
+            {
+                "duration": timeline.duration,
+                "scenes": [s.scene_id for s in timeline.scenes],
+                "transitions": [s.transition for s in timeline.scenes],
+            },
         )
 
     def add_audio(
-        self, video: Path, narration: Path, music: Path | None, spec: RenderSpec, output: Path
+        self,
+        video: Path,
+        narration: Path,
+        music: Path | None,
+        spec: RenderSpec,
+        output: Path,
+        effects: Sequence[SoundCue] = (),
     ) -> Path:
         return self._record(
             output,
             "add_audio",
-            {"narration": narration.name, "music": music.name if music else None},
+            {
+                "narration": narration.name,
+                "music": music.name if music else None,
+                "effects": [c.path.stem for c in effects],
+            },
         )
 
     def add_subtitles(self, video: Path, subtitles: Path, spec: RenderSpec, output: Path) -> Path:

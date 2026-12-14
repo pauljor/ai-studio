@@ -10,17 +10,19 @@ from typing import Any
 import pytest
 
 from ai_video_studio.core.errors import ConfigError, GenerationError, ProviderUnavailableError
-from ai_video_studio.providers import registry
+from ai_video_studio.providers import registry, sfx
 from ai_video_studio.providers.base import (
     EditingProvider,
     MusicProvider,
     MusicRequest,
+    ScriptRequest,
     SpeechRequest,
     VideoProvider,
     VideoRequest,
     VoiceProvider,
 )
 from ai_video_studio.providers.music import acestep
+from ai_video_studio.providers.script import ollama
 from ai_video_studio.providers.video import comfyui
 from ai_video_studio.schemas import defaults
 from ai_video_studio.utils.media import wav_duration
@@ -178,3 +180,39 @@ def test_acestep_generate_against_fake_server(
     assert sent["lyrics"] == "[Instrumental]"
     assert sent["audio_duration"] == 10.0  # raised to the model's minimum
     assert result.path.exists()
+
+
+def test_ollama_generate_against_fake_server(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    replies = [
+        "not json",
+        json.dumps({"title": "T", "scenes": [{"narration": "a", "visual_prompt": "b"}]}),
+    ]
+    sent: list[Any] = []
+
+    def fake_json(url: str, payload: Any = None, **_: Any) -> Any:
+        if url.endswith("/api/tags"):
+            return {"models": [{"name": "small:latest"}]}
+        sent.append(payload)
+        return {"response": replies.pop(0)}
+
+    monkeypatch.setattr(ollama, "request_json", fake_json)
+    provider = ollama.OllamaScriptProvider({"model": "small"})
+    assert provider.check_availability().available
+    assert not ollama.OllamaScriptProvider({"model": "other"}).check_availability().available
+
+    request = ScriptRequest("Topic", "en-us", 30, "THE BRIEF", [], 150, 6, False, tmp_path)
+    with pytest.raises(GenerationError):  # retryable
+        provider.generate_script(request)
+    script = provider.generate_script(request)
+    assert script.language == "en-us" and not script.is_mock
+    assert "THE BRIEF" in sent[0]["prompt"] and sent[0]["stream"] is False
+
+
+def test_synth_effects_are_deterministic_and_named(tmp_path: Path) -> None:
+    provider = sfx.SynthSfxProvider()
+    first = provider.generate_effect("whoosh", tmp_path / "a").path.read_bytes()
+    assert provider.generate_effect("whoosh", tmp_path / "b").path.read_bytes() == first
+    with pytest.raises(GenerationError, match="No synthesised effect"):
+        provider.generate_effect("thunder", tmp_path / "c")

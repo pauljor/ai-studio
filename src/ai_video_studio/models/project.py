@@ -7,13 +7,43 @@ from typing import Any
 
 
 @dataclass
+class DialogueLine:
+    character: str
+    line: str
+
+
+@dataclass
 class Scene:
+    """One storyboard scene. Everything beyond the words is optional shot design."""
+
     id: str
-    narration: str
-    visual_prompt: str
+    narration: str = ""
+    visual_prompt: str = ""
     description: str = ""
     mood: str = ""
     estimated_duration: float = 0.0
+    beat: str = ""
+    dialogue: list[DialogueLine] = field(default_factory=list)
+    characters: list[str] = field(default_factory=list)
+    subject: str = ""
+    environment: str = ""
+    visual_direction: str = ""
+    camera_angle: str = ""
+    camera_movement: str = ""
+    lighting: str = ""
+    transition: str = ""
+    overlay_text: str = ""
+    sound_effects: list[str] = field(default_factory=list)
+    background_audio: str = ""
+    media: str = ""  # "" (project setting), "image" or "video"
+    visual_provider: str = ""  # overrides the project's provider for this scene
+    asset: str = ""  # use this library asset instead of generating
+    source_image: str = ""  # start from this picture (image-to-image or image-to-video)
+    hold: float = 0.0  # minimum time on screen, in seconds
+
+    @property
+    def spoken_text(self) -> str:
+        return " ".join([self.narration, *(d.line for d in self.dialogue)]).strip()
 
 
 @dataclass
@@ -24,9 +54,18 @@ class Script:
     mood: str = ""
     provider: str = ""
     is_mock: bool = False
+    characters: dict[str, dict[str, str]] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        """Empty optional fields are left out so the file stays easy to edit."""
+        data = asdict(self)
+        data["scenes"] = [
+            {k: v for k, v in scene.items() if v not in ("", [], 0, 0.0)}
+            for scene in data["scenes"]
+        ]
+        if not self.characters:
+            del data["characters"]
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Script:
@@ -34,10 +73,14 @@ class Script:
         return cls(
             title=data["title"],
             language=data["language"],
-            scenes=[Scene(**scene) for scene in data["scenes"]],
+            scenes=[
+                Scene(**{**s, "dialogue": [DialogueLine(**d) for d in s.get("dialogue", [])]})
+                for s in data["scenes"]
+            ],
             mood=data.get("mood", ""),
             provider=data.get("provider", ""),
             is_mock=bool(data.get("is_mock", False)),
+            characters=data.get("characters", {}),
         )
 
 

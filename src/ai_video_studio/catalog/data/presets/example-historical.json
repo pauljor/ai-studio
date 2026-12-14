@@ -1,0 +1,17 @@
+{
+  "description": "Documentary + vintage cinematic + third-person",
+  "settings": {
+    "video_type": "documentary",
+    "visual_style": "vintage-cinematic",
+    "storytelling": "third-person",
+    "target_duration": 60,
+    "intro": {
+      "title": "auto",
+      "seconds": 3
+    },
+    "outro": {
+      "title": "The End",
+      "seconds": 2.5
+    }
+  }
+}

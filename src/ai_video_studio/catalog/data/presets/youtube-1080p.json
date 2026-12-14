@@ -1,0 +1,7 @@
+{
+  "description": "Widescreen 1080p",
+  "settings": {
+    "aspect_ratio": "16:9",
+    "resolution": "1080p"
+  }
+}

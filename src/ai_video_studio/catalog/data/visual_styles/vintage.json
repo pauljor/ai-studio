@@ -1,0 +1,11 @@
+{
+  "label": "Vintage",
+  "prompt": "vintage photograph, film grain, faded colour",
+  "lighting": "soft period light",
+  "color_grade": "vintage",
+  "camera_movements": [
+    "zoom-in",
+    "zoom-out"
+  ],
+  "negative_prompt": ""
+}

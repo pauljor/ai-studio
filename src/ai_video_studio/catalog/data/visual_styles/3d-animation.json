@@ -1,0 +1,13 @@
+{
+  "label": "3D animation",
+  "prompt": "3D animated film, soft global illumination, rounded forms",
+  "lighting": "soft studio lighting",
+  "color_grade": "vivid",
+  "camera_movements": [
+    "zoom-in",
+    "pan-right",
+    "zoom-out",
+    "pan-left"
+  ],
+  "negative_prompt": "photograph, flat drawing"
+}

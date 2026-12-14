@@ -1,0 +1,12 @@
+{
+  "label": "Tutorial",
+  "description": "Teach a task step by step",
+  "structure": "listicle",
+  "pacing": "medium",
+  "subtitle_style": "classic",
+  "transition": "wipeleft",
+  "music_style": "calm lo-fi",
+  "audience": "people doing the task",
+  "transition_sound": "click",
+  "workflow": "standard"
+}

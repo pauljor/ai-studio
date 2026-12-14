@@ -1,0 +1,11 @@
+{
+  "label": "Cartoon",
+  "prompt": "playful cartoon, bold outlines, exaggerated shapes",
+  "lighting": "bright flat lighting",
+  "color_grade": "vivid",
+  "camera_movements": [
+    "zoom-in",
+    "zoom-out"
+  ],
+  "negative_prompt": "photograph, photorealistic"
+}

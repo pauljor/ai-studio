@@ -19,8 +19,9 @@ def test_defaults_are_valid() -> None:
 
 def test_every_preset_produces_valid_settings(root: Path) -> None:
     config = load_config(root)
-    for name in config.presets:
-        validate_settings(config.apply_preset(config.settings, name))
+    assert "example-educational" in config.preset_names()
+    for name in config.preset_names():
+        config.validate(config.apply_preset(config.settings, name))
 
 
 @pytest.mark.parametrize(
@@ -29,7 +30,6 @@ def test_every_preset_produces_valid_settings(root: Path) -> None:
         ("config/settings.json", defaults.SETTINGS),
         ("config/providers.json", defaults.PROVIDERS),
         ("config/presets.json", defaults.PRESETS),
-        *((f"workflows/{n}/workflow.json", d) for n, d in defaults.WORKFLOWS.items()),
     ],
 )
 def test_committed_files_match_builtin_defaults(filename: str, expected: object) -> None:

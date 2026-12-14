@@ -1,0 +1,9 @@
+{
+  "description": "Vertical short-form",
+  "settings": {
+    "video_type": "entertainment",
+    "storytelling": "fast-conversational",
+    "aspect_ratio": "9:16",
+    "target_duration": 30
+  }
+}

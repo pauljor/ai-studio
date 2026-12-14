@@ -52,15 +52,15 @@ class ManualScriptProvider(ScriptProvider):
             script = Script.from_dict(validate_script(data))
             script.provider = self.name
             return script
-        paragraphs = split_into_scenes(path.read_text(encoding="utf-8-sig"))
+        max_words = max(8, round(request.max_scene_seconds * request.words_per_minute / 60))
+        paragraphs = split_into_scenes(path.read_text(encoding="utf-8-sig"), max_words)
         if not paragraphs:
             raise ProjectError(f"{path.name} contains no narration text")
-        style = str(request.style.get("visual_style", ""))
         scenes = [
             Scene(
                 id=f"scene_{i:03d}",
                 narration=text,
-                visual_prompt=", ".join(filter(None, [request.topic, text[:200], style])),
+                visual_prompt=f"{request.topic}, {text[:200]}",
             )
             for i, text in enumerate(paragraphs, start=1)
         ]
@@ -68,6 +68,5 @@ class ManualScriptProvider(ScriptProvider):
             title=request.topic,
             language=request.language,
             scenes=scenes,
-            mood=str(request.style.get("music_mood", "")),
             provider=self.name,
         )

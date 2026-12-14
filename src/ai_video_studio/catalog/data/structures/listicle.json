@@ -1,0 +1,11 @@
+{
+  "label": "List-based",
+  "beats": [
+    "introduction",
+    "item one",
+    "item two",
+    "item three",
+    "wrap-up"
+  ],
+  "dialogue": false
+}

@@ -1,0 +1,4 @@
+{
+  "label": "Noir",
+  "filter": "hue=s=0,eq=contrast=1.2:brightness=-0.02,vignette=PI/4"
+}

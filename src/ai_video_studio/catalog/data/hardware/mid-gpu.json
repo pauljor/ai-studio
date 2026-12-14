@@ -1,0 +1,7 @@
+{
+  "label": "GPU 8 to 12 GB",
+  "max_generation_width": 832,
+  "max_generation_height": 480,
+  "max_clip_seconds": 5,
+  "encoder": "libx264"
+}

@@ -13,7 +13,8 @@ scripts, choose settings and diagnose failures.
 ## Making a video
 
 1. `python -m ai_video_studio doctor` to see what is available.
-2. `python -m ai_video_studio create --topic "..."` (add `--preset`, `--aspect-ratio` as needed).
+2. `python -m ai_video_studio create --topic "..."`. Choose `--video-type`, `--visual-style` and
+   `--storytelling` to suit the request (`catalog` lists them), or a `--preset`.
 3. `python -m ai_video_studio run --project ID`. Exit code 4 means it is waiting for you.
 4. Read `projects/ID/script_request.md`, write `projects/ID/script.json`
    (example: `templates/script.json`), check your facts, then run again.
@@ -24,6 +25,8 @@ Exit codes: 0 ok, 1 error, 2 usage, 3 config, 4 waiting for script, 5 provider u
 6 generation failed, 7 project problem, 130 interrupted.
 
 To change one scene, edit `script.json` and run again: only dependent artifacts are redone.
+To change a project's style or settings, use `configure`, then `plan` to see what is stale.
+Shot design fields are listed in `docs/WORKFLOW.md`.
 
 ## This user's hardware
 
@@ -34,10 +37,11 @@ See `docs/HARDWARE_REQUIREMENTS.md`.
 
 ## Changing the code
 
-- Layout: `cli` -> `core` -> `services` -> `providers/base.py` interfaces. Services never
+- Layout: `cli`/`ui` -> `core` -> `services` -> `providers/base.py` interfaces. Services never
   import a concrete provider (the OTIO writer is a file-format helper, not a provider).
+- A new video type, style, storytelling approach or preset is a JSON file in `catalog/data/`,
+  not code. Services read the `Direction`; they never test for a catalog name.
 - No runtime dependencies outside the standard library; model packages stay optional extras.
-- `schemas/defaults.py` and the committed `config/` and `workflows/*/workflow.json` must match
-  (a test checks it).
+- `schemas/defaults.py` and the committed `config/` files must match (a test checks it).
 - Before finishing: `ruff format src tests`, `ruff check src tests`, `mypy`, `pytest`.
 - Tests need no GPU, network or models, and write only to temporary folders.

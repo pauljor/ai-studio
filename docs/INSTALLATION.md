@@ -88,7 +88,9 @@ rejects one, or to use a GGUF or 14B model:
    "comfyui": { "workflows": { "t2v": "C:/path/my_t2v.json" } }
    ```
 
-   Keys: `t2v`, `i2v`, `image`. Relative paths are resolved from the current folder.
+   Keys: `t2v`, `i2v`, `image`, `i2i`. A workflow containing `{{reference_image}}` receives the
+   scene's character or environment picture. Relative paths are resolved from the current
+   folder.
 
 ## 5. ACE-Step 1.5 (music)
 
@@ -105,7 +107,19 @@ uv run acestep-api          # http://127.0.0.1:8001
 Models (about 10 GB) download on first run. No GPU for it? Use `--music-provider library` with
 your own royalty-free track, or `--music-provider none`.
 
-## 6. Kdenlive (optional)
+## 6. Ollama (optional local script writer)
+
+Claude Code writes scripts by default. For a fully offline writer, install Ollama, pull a model
+that fits your RAM, and set it in `config/providers.json`:
+
+```json
+"ollama": { "model": "<model name from 'ollama list'>" }
+```
+
+Then use `--script-provider ollama`. Small models make factual mistakes: read the script before
+publishing. This adapter has not been run against a live Ollama server.
+
+## 7. Kdenlive (optional)
 
 `winget install KDE.Kdenlive` (25.04 or newer), then **File > OpenTimelineIO Import** and pick
 `output\<id>\<id>.otio`. The timeline has cuts only; import the `.srt` for subtitles.
@@ -126,6 +140,7 @@ machine-specific paths belong in `.env`.
 | ComfyUI HTTP 400 | A node or model name does not match your install: see Workflow templates |
 | ComfyUI out of memory | `--lowvram`, lower `hardware.max_generation_width/height` and `max_clip_seconds` |
 | Black frames on a GTX 16xx card | Try ComfyUI's `--force-fp32` or `--fp32-vae` (slower, more memory) |
+| Quality checks failed | Read `projects/<id>/qa_report.json` |
 | Video longer or shorter than asked | Length follows the narration: edit `script.json` |
-| Changed `config/settings.json` but an old project ignores it | Projects keep a snapshot; edit `projects/<id>/project.json` or create a new project |
+| Changed `config/settings.json` but an old project ignores it | Projects keep a snapshot; use `configure --project <id>` |
 | Anything else | Run again with `-vv` |

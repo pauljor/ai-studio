@@ -1,0 +1,13 @@
+{
+  "label": "Bold caption",
+  "font": "Arial",
+  "size": 0.085,
+  "bold": true,
+  "color": "#FFE45C",
+  "outline_color": "#101010",
+  "outline": 0.12,
+  "box": false,
+  "position": "middle",
+  "uppercase": true,
+  "max_chars": 18
+}

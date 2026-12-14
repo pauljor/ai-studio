@@ -1,0 +1,12 @@
+{
+  "label": "Educational",
+  "description": "Explain an idea clearly",
+  "structure": "hook-explain-conclude",
+  "pacing": "medium",
+  "subtitle_style": "classic",
+  "transition": "fade",
+  "music_style": "light ambient",
+  "audience": "curious beginners",
+  "transition_sound": "",
+  "workflow": "standard"
+}

@@ -1,0 +1,4 @@
+{
+  "label": "Cool",
+  "filter": "colorbalance=rs=-0.05:bs=0.06,eq=contrast=1.03"
+}

@@ -27,6 +27,13 @@ class ProviderUnavailableError(StudioError):
 
 class GenerationError(StudioError):
     exit_code = 6
+    retryable = True
+
+
+class MissingInputError(GenerationError):
+    """A file the user must supply is absent; retrying cannot help."""
+
+    retryable = False
 
 
 class ProjectError(StudioError):

@@ -1,0 +1,12 @@
+{
+  "label": "News and commentary",
+  "description": "Report and interpret events",
+  "structure": "intro-main-summary",
+  "pacing": "medium",
+  "subtitle_style": "documentary",
+  "transition": "none",
+  "music_style": "neutral news bed",
+  "audience": "general audience",
+  "transition_sound": "",
+  "workflow": "standard"
+}

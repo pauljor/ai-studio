@@ -1,0 +1,12 @@
+{
+  "description": "Placeholder generators, real render",
+  "settings": {
+    "target_duration": 20,
+    "providers": {
+      "script": "mock",
+      "video": "mock",
+      "voice": "mock",
+      "music": "mock"
+    }
+  }
+}

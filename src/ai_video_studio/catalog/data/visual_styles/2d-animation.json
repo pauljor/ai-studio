@@ -1,0 +1,11 @@
+{
+  "label": "2D animation",
+  "prompt": "flat 2D animation, clean line art, simple shapes, vector colours",
+  "lighting": "even flat lighting",
+  "color_grade": "vivid",
+  "camera_movements": [
+    "zoom-in",
+    "zoom-out"
+  ],
+  "negative_prompt": "photograph, photorealistic, 3d render"
+}

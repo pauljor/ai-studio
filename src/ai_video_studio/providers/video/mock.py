@@ -3,6 +3,11 @@
 from __future__ import annotations
 
 from ai_video_studio.providers.base import (
+    IMAGE_TO_IMAGE,
+    IMAGE_TO_VIDEO,
+    REFERENCE_IMAGES,
+    TEXT_TO_IMAGE,
+    TEXT_TO_VIDEO,
     Availability,
     GenerationResult,
     JobStatus,
@@ -14,6 +19,11 @@ from ai_video_studio.utils.media import write_mock_png
 
 class MockVideoProvider(VideoProvider):
     is_mock = True
+
+    def capabilities(self) -> frozenset[str]:
+        return frozenset(
+            {TEXT_TO_IMAGE, IMAGE_TO_IMAGE, TEXT_TO_VIDEO, IMAGE_TO_VIDEO, REFERENCE_IMAGES}
+        )
 
     def check_availability(self) -> Availability:
         return Availability(True, "mock: striped placeholders, not AI output")

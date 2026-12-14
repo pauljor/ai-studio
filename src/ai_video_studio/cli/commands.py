@@ -5,17 +5,36 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from ai_video_studio.assets import AssetLibrary
+from ai_video_studio.catalog import KINDS as CATALOG_KINDS
 from ai_video_studio.core.errors import ConfigError
 from ai_video_studio.core.orchestrator import Orchestrator
-from ai_video_studio.core.pipeline import ALL_STAGES
+from ai_video_studio.core.pipeline import ALL_STAGES, stage_status
 from ai_video_studio.schemas import defaults
-from ai_video_studio.schemas.config import PROVIDER_KINDS
+from ai_video_studio.schemas.config import PROVIDER_KINDS, deep_merge, parse_assignment
 from ai_video_studio.utils import ffmpeg
-from ai_video_studio.utils.files import write_json
+from ai_video_studio.utils.files import write_json, write_text
 from ai_video_studio.utils.hardware import detect_hardware, recommend
+
+# flag destinations shared with cli.app.SETTING_FLAGS
+SETTING_FLAGS = {
+    name: name
+    for name in (
+        "video_type", "visual_style", "storytelling", "structure", "pacing", "audience",
+        "color_grade", "workflow", "language", "voice", "music_style", "output_format",
+    )
+}  # fmt: skip
+
+LIBRARY_README = """# Your catalog
+
+Add a JSON file to a folder here to create a new video type, visual style,
+storytelling approach, preset, character and so on. A file with the same name as a
+built-in one overrides only the keys it contains. See docs/ARCHITECTURE.md.
+"""
 
 
 def dispatch(args: argparse.Namespace, root: Path) -> int:
@@ -24,14 +43,27 @@ def dispatch(args: argparse.Namespace, root: Path) -> int:
     if args.command == "doctor":
         return doctor(root, strict=args.strict, as_json=args.json)
     studio = Orchestrator.from_root(root, progress=lambda line: print(line, flush=True))
-    if args.command == "create":
-        return create(studio, args)
-    if args.command == "status":
-        return status(studio, args.project)
-    if args.command == "providers":
-        return providers(studio)
-    studio.run(args.project, args.stages, force=args.force,
-               provider=getattr(args, "provider", None))  # fmt: skip
+    handlers = {
+        "create": lambda: create(studio, args),
+        "configure": lambda: configure(studio, args),
+        "status": lambda: status(studio, args.project),
+        "plan": lambda: plan(studio, args.project),
+        "providers": lambda: providers(studio),
+        "preset": lambda: preset(studio, args),
+        "asset": lambda: asset(studio, args),
+        "catalog": lambda: catalog(studio, args.kind),
+        "ui": lambda: ui(studio, args),
+    }
+    if args.command in handlers:
+        return handlers[args.command]()
+    studio.run(
+        args.project,
+        args.stages,
+        force=args.force,
+        provider=getattr(args, "provider", None),
+        start=getattr(args, "start", ""),
+        end=getattr(args, "end", ""),
+    )
     print("done")
     return 0
 
@@ -48,14 +80,16 @@ def init(root: Path) -> int:
     add_json("config/settings.json", defaults.SETTINGS)
     add_json("config/providers.json", defaults.PROVIDERS)
     add_json("config/presets.json", defaults.PRESETS)
-    for name, data in defaults.WORKFLOWS.items():
-        add_json(f"workflows/{name}/workflow.json", data)
-    for folder in ("projects", "output", "assets/voice", "assets/music", "assets/images",
-                   "assets/videos"):  # fmt: skip
+    library = [f"library/{kind}" for kind in CATALOG_KINDS]
+    for folder in ("projects", "output", "assets/library", *library):
         path = root / folder
         if not path.is_dir():
             path.mkdir(parents=True)
             created.append(folder + "/")
+    readme = root / "library" / "README.md"
+    if not readme.exists():
+        write_text(readme, LIBRARY_README)
+        created.append("library/README.md")
     if created:
         print(f"Initialised {root}:")
         for item in created:
@@ -66,11 +100,9 @@ def init(root: Path) -> int:
 
 
 def _overrides(args: argparse.Namespace) -> dict[str, Any]:
-    fields = {
+    fields = {setting: getattr(args, setting) for setting in SETTING_FLAGS}
+    fields |= {
         "target_duration": args.duration,
-        "language": args.language,
-        "voice": args.voice,
-        "music_style": args.music_style,
         "content_type": args.content_type,
         "aspect_ratio": args.aspect_ratio,
         "resolution": args.resolution,
@@ -79,8 +111,8 @@ def _overrides(args: argparse.Namespace) -> dict[str, Any]:
     }
     overrides: dict[str, Any] = {k: v for k, v in fields.items() if v is not None}
     chosen: dict[str, str] = {}
-    if args.mock:
-        chosen = {kind: "mock" for kind in ("script", "video", "voice", "music")}
+    if getattr(args, "mock", False):
+        chosen = {kind: "mock" for kind in ("script", "video", "voice", "music", "sfx")}
         if args.script:
             del chosen["script"]
     for kind in PROVIDER_KINDS:
@@ -88,6 +120,8 @@ def _overrides(args: argparse.Namespace) -> dict[str, Any]:
             chosen[kind] = value
     if chosen:
         overrides["providers"] = chosen
+    for assignment in args.assignments:
+        overrides = deep_merge(overrides, parse_assignment(assignment))
     return overrides
 
 
@@ -96,13 +130,112 @@ def create(studio: Orchestrator, args: argparse.Namespace) -> int:
         args.topic, _overrides(args), preset=args.preset, script_file=args.script
     )
     print(f"Created project {project.id}")
-    chosen = ", ".join(f"{k}={v}" for k, v in project.settings["providers"].items())
+    s = project.settings
+    print(f"Direction: {s['video_type']} / {s['visual_style']} / {s['storytelling']}")
+    chosen = ", ".join(f"{k}={v}" for k, v in s["providers"].items() if v)
     print(f"Providers: {chosen}")
     if args.run:
         studio.run(project.id)
         print("done")
     else:
         print(f"Next: python -m ai_video_studio run --project {project.id}")
+    return 0
+
+
+def configure(studio: Orchestrator, args: argparse.Namespace) -> int:
+    changes = studio.config.preset_settings(args.preset) if args.preset else {}
+    changes = deep_merge(changes, _overrides(args))
+    if not changes:
+        raise ConfigError("Nothing to change", "Pass --preset, a settings flag or --set.")
+    studio.update_settings(args.project, changes)
+    return plan(studio, args.project)
+
+
+def plan(studio: Orchestrator, project_id: str) -> int:
+    for name, state in stage_status(studio.context(project_id)):
+        print(f"  {name:<17} {state}")
+    return 0
+
+
+def preset(studio: Orchestrator, args: argparse.Namespace) -> int:
+    config = studio.config
+    if args.action == "list":
+        for name in config.preset_names():
+            builtin = name not in config.presets and config.catalog.is_builtin("presets", name)
+            description = (
+                "(config/presets.json)"
+                if name in config.presets
+                else config.catalog.get("presets", name)["description"]
+            )
+            print(f"{name:<24} {'built-in' if builtin else 'yours':<9} {description}")
+        return 0
+    if args.action == "show":
+        print(json.dumps(config.preset_settings(args.name), indent=2))
+        return 0
+    if args.action == "delete":
+        config.catalog.delete("presets", args.name)
+        print(f"Deleted preset {args.name}")
+        return 0
+    if config.catalog.is_builtin("presets", args.name):
+        raise ConfigError(f"'{args.name}' is a built-in preset; choose another name")
+    if args.action == "copy":
+        base = config.preset_settings(args.source)
+        settings = deep_merge(deep_merge(config.settings, base), _overrides(args))
+        description = f"Copy of {args.source}"
+    else:
+        settings = (
+            studio.context(args.from_project).settings if args.from_project else config.settings
+        )
+        if args.preset:
+            settings = config.apply_preset(settings, args.preset)
+        settings = deep_merge(settings, _overrides(args))
+        description = args.description
+    path = studio.save_preset(args.name, settings, description)
+    print(f"Saved preset {args.name} to {path}")
+    return 0
+
+
+def asset(studio: Orchestrator, args: argparse.Namespace) -> int:
+    library = AssetLibrary(studio.config.assets_dir)
+    if args.action == "add":
+        added = library.add(
+            args.file,
+            args.kind,
+            args.name,
+            tags=args.tag,
+            author=args.author,
+            licence=args.licence,
+            source=args.source,
+        )
+        print(f"Added {added.reference}")
+    elif args.action == "list":
+        entries = library.entries(args.kind, args.tag)
+        for item in entries:
+            print(f"{item.reference:<32} {item.kind:<12} {item.licence or 'no licence recorded'}")
+        if not entries:
+            print("No assets yet")
+    elif args.action == "show":
+        print(json.dumps(asdict(library.get(args.name)), indent=2))
+        print(library.path(f"asset:{args.name.removeprefix('asset:')}"))
+    else:
+        library.remove(args.name)
+        print(f"Removed {args.name}")
+    return 0
+
+
+def catalog(studio: Orchestrator, kind: str | None) -> int:
+    for name in [kind] if kind else CATALOG_KINDS:
+        ids = studio.config.catalog.ids(name)
+        print(f"{name}: {', '.join(ids) or 'none'}")
+    if not kind:
+        print("Add your own under library/<kind>/<name>.json")
+    return 0
+
+
+def ui(studio: Orchestrator, args: argparse.Namespace) -> int:
+    from ai_video_studio.ui.server import serve  # only needed for this command
+
+    serve(studio.config.root, args.port, open_browser=not args.no_browser)
     return 0
 
 
@@ -119,7 +252,7 @@ def status(studio: Orchestrator, project_id: str | None) -> int:
     print("\nStages:")
     for name in ALL_STAGES:
         state = project.stages.get(name)
-        line = f"  {name:<10} {state.status if state else 'pending'}"
+        line = f"  {name:<17} {state.status if state else 'pending'}"
         if state and state.error:
             line += f"  - {state.error.splitlines()[0]}"
         print(line)

@@ -1,0 +1,12 @@
+{
+  "label": "Storytelling",
+  "description": "A narrative with characters and an arc",
+  "structure": "three-act",
+  "pacing": "slow",
+  "subtitle_style": "minimal",
+  "transition": "dissolve",
+  "music_style": "cinematic score",
+  "audience": "general audience",
+  "transition_sound": "",
+  "workflow": "standard"
+}

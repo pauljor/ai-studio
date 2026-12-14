@@ -1,0 +1,11 @@
+{
+  "label": "Realistic",
+  "prompt": "realistic, natural detail",
+  "lighting": "natural light",
+  "color_grade": "none",
+  "camera_movements": [
+    "zoom-in",
+    "zoom-out"
+  ],
+  "negative_prompt": ""
+}

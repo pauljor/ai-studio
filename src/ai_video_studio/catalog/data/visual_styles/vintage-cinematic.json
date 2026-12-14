@@ -1,0 +1,13 @@
+{
+  "label": "Vintage cinematic",
+  "prompt": "archival cinematic footage, period film stock, film grain",
+  "lighting": "low warm light",
+  "color_grade": "vintage",
+  "camera_movements": [
+    "zoom-in",
+    "pan-right",
+    "zoom-out",
+    "pan-left"
+  ],
+  "negative_prompt": "modern objects, neon"
+}

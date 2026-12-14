@@ -1,0 +1,13 @@
+{
+  "label": "Cinematic",
+  "prompt": "cinematic film still, shallow depth of field, anamorphic",
+  "lighting": "dramatic key light",
+  "color_grade": "warm",
+  "camera_movements": [
+    "zoom-in",
+    "pan-right",
+    "zoom-out",
+    "pan-left"
+  ],
+  "negative_prompt": ""
+}

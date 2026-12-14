@@ -1,0 +1,19 @@
+{
+  "label": "Standard production",
+  "stages": [
+    "requirements",
+    "script",
+    "script-check",
+    "storyboard",
+    "storyboard-check",
+    "asset-plan",
+    "visuals",
+    "voice",
+    "audio",
+    "subtitles",
+    "compose",
+    "assembly",
+    "qa",
+    "export"
+  ]
+}

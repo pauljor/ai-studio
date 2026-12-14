@@ -2,6 +2,11 @@
   "script": {
     "claude-code": {},
     "manual": {},
+    "ollama": {
+      "url": "http://127.0.0.1:11434",
+      "model": "",
+      "timeout_seconds": 900
+    },
     "mock": {}
   },
   "video": {
@@ -24,6 +29,7 @@
       "model_path": "",
       "voices_path": ""
     },
+    "none": {},
     "mock": {}
   },
   "music": {
@@ -34,6 +40,12 @@
     "library": {
       "path": ""
     },
+    "none": {},
+    "mock": {}
+  },
+  "sfx": {
+    "synth": {},
+    "library": {},
     "none": {},
     "mock": {}
   },

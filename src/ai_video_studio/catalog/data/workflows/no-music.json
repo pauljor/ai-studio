@@ -1,0 +1,18 @@
+{
+  "label": "Narration without music or effects",
+  "stages": [
+    "requirements",
+    "script",
+    "script-check",
+    "storyboard",
+    "storyboard-check",
+    "asset-plan",
+    "visuals",
+    "voice",
+    "subtitles",
+    "compose",
+    "assembly",
+    "qa",
+    "export"
+  ]
+}

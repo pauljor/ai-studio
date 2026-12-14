@@ -71,3 +71,24 @@ def probe_duration(path: Path) -> float:
         raise GenerationError(f"Could not read the duration of {path.name}")
     hours, minutes, seconds = match.groups()
     return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+
+
+def probe_media(path: Path) -> dict[str, float | bool]:
+    """Duration, picture size, frame rate and whether there is sound."""
+    binary = find_binary("ffmpeg")
+    if not binary:
+        raise ProviderUnavailableError("FFmpeg was not found", INSTALL_HINT)
+    result = subprocess.run(
+        [binary, "-hide_banner", "-i", str(path)],
+        capture_output=True, text=True, errors="replace", check=False,
+    )  # fmt: skip
+    video = next((x for x in result.stderr.splitlines() if " Video: " in x), "")
+    size = re.search(r" (\d{2,5})x(\d{2,5})", video)
+    rate = re.search(r"([\d.]+) fps", video)
+    return {
+        "duration": probe_duration(path),
+        "width": float(size.group(1)) if size else 0.0,
+        "height": float(size.group(2)) if size else 0.0,
+        "fps": float(rate.group(1)) if rate else 0.0,
+        "has_audio": " Audio: " in result.stderr,
+    }

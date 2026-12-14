@@ -1,0 +1,7 @@
+{
+  "label": "GPU under 8 GB",
+  "max_generation_width": 640,
+  "max_generation_height": 384,
+  "max_clip_seconds": 3,
+  "encoder": "libx264"
+}

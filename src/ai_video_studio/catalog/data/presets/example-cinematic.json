@@ -1,0 +1,13 @@
+{
+  "description": "Storytelling + photorealistic cinematic + dramatic",
+  "settings": {
+    "video_type": "storytelling",
+    "visual_style": "photorealistic",
+    "storytelling": "dramatic",
+    "target_duration": 60,
+    "intro": {
+      "title": "auto",
+      "seconds": 2.5
+    }
+  }
+}

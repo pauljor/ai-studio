@@ -1,0 +1,11 @@
+{
+  "label": "Minimalist",
+  "prompt": "minimalist composition, generous negative space, limited palette",
+  "lighting": "soft even light",
+  "color_grade": "none",
+  "camera_movements": [
+    "static",
+    "zoom-in"
+  ],
+  "negative_prompt": "clutter, busy background"
+}

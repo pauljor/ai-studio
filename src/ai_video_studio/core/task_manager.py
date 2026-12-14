@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from ai_video_studio.core.errors import GenerationError
 from ai_video_studio.core.project_manager import ProjectManager, now
 from ai_video_studio.models import Project, TaskRecord
 
@@ -65,6 +66,7 @@ class TaskManager:
         *,
         label: str,
         force: bool = False,
+        retries: int = 0,
     ) -> TaskRecord:
         if not force and self.is_current(task_id, input_hash):
             self.progress(f"  {label}: already done, skipped")
@@ -79,13 +81,21 @@ class TaskManager:
         self.project.tasks[task_id] = record
         self.manager.save(self.project)
         self.progress(f"  {label}: working...")
-        try:
-            work = action()
-        except BaseException as exc:  # record interrupts too, then re-raise
-            record.status, record.error, record.updated_at = "failed", str(exc), now()
-            self.manager.save(self.project)
-            log.warning("task failed", extra={"task": task_id, "error": str(exc)})
-            raise
+        remaining = retries
+        while True:
+            try:
+                work = action()
+                break
+            except BaseException as exc:  # record interrupts too, then re-raise
+                record.status, record.error, record.updated_at = "failed", str(exc), now()
+                self.manager.save(self.project)
+                log.warning("task failed", extra={"task": task_id, "error": str(exc)})
+                if not (isinstance(exc, GenerationError) and exc.retryable and remaining > 0):
+                    raise
+                remaining -= 1
+                record.attempts += 1
+                record.status, record.error = "running", ""
+                self.progress(f"  {label}: failed, retrying ({exc})")
         record.status, record.updated_at = "completed", now()
         record.outputs = [self._relative(p) for p in work.outputs]
         record.provider, record.is_mock, record.metadata = (

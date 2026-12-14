@@ -10,6 +10,8 @@ from array import array
 from collections.abc import Sequence
 from pathlib import Path
 
+from ai_video_studio.core.errors import GenerationError
+
 SAMPLE_RATE = 24000
 
 _GLYPHS = {
@@ -115,5 +117,31 @@ def write_mock_png(path: Path, width: int, height: int, variant: int) -> None:
         b"\x89PNG\r\n\x1a\n"
         + _chunk(b"IHDR", header)
         + _chunk(b"IDAT", zlib.compress(raw, 6))
+        + _chunk(b"IEND", b"")
+    )
+
+
+def verify_media(path: Path) -> None:
+    """Reject missing, empty or obviously broken files right after generation."""
+    if not path.is_file() or path.stat().st_size == 0:
+        raise GenerationError(f"No usable file was written: {path.name}")
+    suffix = path.suffix.lower()
+    with path.open("rb") as handle:
+        head = handle.read(12)
+    signatures = {".png": b"\x89PNG", ".jpg": b"\xff\xd8", ".jpeg": b"\xff\xd8", ".wav": b"RIFF"}
+    expected = signatures.get(suffix)
+    if expected and not head.startswith(expected):
+        raise GenerationError(f"{path.name} is not a valid {suffix[1:]} file")
+
+
+def write_solid_png(path: Path, width: int, height: int, colour: tuple[int, int, int]) -> None:
+    """A plain background for title cards."""
+    row = b"\x00" + bytes(colour) * width
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(
+        b"\x89PNG\r\n\x1a\n"
+        + _chunk(b"IHDR", header)
+        + _chunk(b"IDAT", zlib.compress(row * height, 6))
         + _chunk(b"IEND", b"")
     )

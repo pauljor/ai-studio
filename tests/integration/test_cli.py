@@ -41,7 +41,7 @@ def test_stage_commands(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     ):  # fmt: skip
         assert cli(root, command, "--project", project) == 0, command
     out = capsys.readouterr().out
-    assert "MOCK" in out and "export     completed" in out
+    assert "MOCK" in out and "export            completed" in out
 
 
 def test_status_lists_projects(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -98,3 +98,33 @@ def test_module_entry_point() -> None:
         capture_output=True, text=True, check=False,
     )  # fmt: skip
     assert result.returncode == 0 and "generate-script" in result.stdout
+
+
+def test_preset_management(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli(root, "preset", "copy", "example-cinematic", "noir-story", "--color-grade",
+               "noir") == 0  # fmt: skip
+    assert cli(root, "preset", "list") == 0
+    assert "noir-story" in capsys.readouterr().out
+    assert cli(root, "preset", "show", "noir-story") == 0
+    assert '"color_grade": "noir"' in capsys.readouterr().out
+    assert cli(root, "create", "--topic", "x", "--preset", "noir-story", "--mock") == 0
+    assert cli(root, "preset", "delete", "noir-story") == 0
+    assert cli(root, "preset", "delete", "example-cinematic") == 3  # built in
+
+
+def test_configure_plan_assets_and_catalog(
+    root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    project = mock_project(root, capsys)
+    assert cli(root, "run", "--project", project) == 0
+    assert cli(root, "configure", "--project", project, "--set", "transition.type=none") == 0
+    assert "stale" in capsys.readouterr().out
+    assert cli(root, "run", "--project", project, "--to", "script") == 0
+
+    source = tmp_path / "bell.wav"
+    source.write_bytes(b"RIFF")
+    assert cli(root, "asset", "add", str(source), "--kind", "sfx", "--licence", "CC0") == 0
+    assert cli(root, "asset", "list") == 0
+    assert cli(root, "catalog", "storytelling") == 0
+    out = capsys.readouterr().out
+    assert "asset:bell@1" in out and "mystery" in out

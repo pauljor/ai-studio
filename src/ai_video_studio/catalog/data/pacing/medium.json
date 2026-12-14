@@ -1,0 +1,8 @@
+{
+  "label": "Medium",
+  "rate": 1.0,
+  "transition_duration": 0.5,
+  "tail": 0.3,
+  "max_scene_seconds": 9,
+  "motion": 0.08
+}

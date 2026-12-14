@@ -2,92 +2,120 @@
 
 ```text
 Claude Code / you
-       |
-     cli          arguments, output, exit codes
-       |
-     core         orchestrator, pipeline, project_manager, task_manager
-       |
-   services       script, scene, audio, subtitle, rendering
-       |
- providers/base   ScriptProvider, VideoProvider, VoiceProvider, MusicProvider, EditingProvider
-       |
- claude-code      comfyui         kokoro      acestep     ffmpeg
- manual           library         mock        library     mock
- mock             mock                        none, mock
+   |              |
+  cli          ui (local web page)
+   \              /
+    core            orchestrator, pipeline, direction, project and task managers
+      |
+    services        planning, storyboard, scene, audio, subtitle, rendering, qa, export
+      |
+    providers/base  script, visual, voice, music, sfx, editing interfaces
+      |
+    claude-code  ollama  manual | comfyui  library | kokoro  none | acestep  library  none
+    synth  library  none | ffmpeg            (each kind also has a mock)
+
+  catalog/   creative and production choices as JSON      assets/   shared, versioned media
 ```
 
 Services know only the interfaces. Concrete classes are loaded by name through
-`providers/registry.py`, so a model can be replaced by changing configuration.
+`providers/registry.py`, so a model is replaced by changing configuration.
 
-## Interfaces
+## The catalog and the direction
+
+Each choice is a JSON file under `src/ai_video_studio/catalog/data/<kind>/`. Files under
+`library/<kind>/` in your studio folder add new entries, or override single keys of a built-in
+one.
+
+| Kind | Decides |
+| --- | --- |
+| `video_types` | default structure, pacing, captions, transition, music, audience |
+| `visual_styles` | prompt wording, lighting, camera moves, colour grade |
+| `storytelling` | tone, writing direction, speaking rate, music mood |
+| `structures` | narrative beats, whether it is dialogue driven |
+| `pacing` | speaking rate factor, pauses, transition length, scene limit, motion |
+| `subtitle_styles`, `color_grades` | the look of captions and picture |
+| `workflows` | which stages run |
+| `hardware` | generation size and clip length limits, encoder |
+| `presets` | a saved combination of settings |
+| `characters`, `environments` | reusable descriptions, voices and reference pictures |
+
+`core/direction.py` resolves the settings and these entries into one `Direction`. An explicit
+setting always wins; `auto` takes the catalog value. Services read the `Direction` and never
+test for a particular type or style name (a test enforces this), which is why any combination
+works.
+
+A new style is one file:
+
+```json
+// library/visual_styles/paper-cut.json
+{ "label": "Paper cut", "prompt": "layered paper cut-out art", "negative_prompt": "photograph",
+  "lighting": "soft shadows", "color_grade": "warm", "camera_movements": ["zoom-in", "pan-right"] }
+```
+
+## Providers
 
 | Interface | Methods |
 | --- | --- |
-| all providers | `check_availability()`, `require_available()`, `cache_key()` |
+| all | `check_availability()`, `require_available()`, `capabilities()`, `cache_key()`, `limitations` |
 | `ScriptProvider` | `generate_script()` |
 | `VideoProvider` | `generate_video()`, `generate_image()`, `get_status()` |
 | `VoiceProvider` | `generate_speech()`, `list_voices()` |
 | `MusicProvider` | `generate_music()`, `generate_instrumental()` |
-| `EditingProvider` | `assemble_video()`, `add_audio()`, `add_subtitles()`, `export_video()` |
+| `SfxProvider` | `generate_effect()` |
+| `EditingProvider` | `compose_scene()`, `assemble_video()`, `add_audio()`, `add_subtitles()`, `export_video()` |
+
+A project can use several at once: separate `image` and `video` providers, and a
+`visual_provider` on any single scene. `fallbacks.<kind>` lists providers to try when the first
+is unavailable; a warning is printed, and a mock is never accepted as a fallback.
+
+To add one, subclass the interface, then register it in `providers/registry.py` or, without
+touching the package, in `config/providers.json`:
+
+```json
+{ "video": { "my-model": { "class": "my_package.module:MyVideoProvider", "steps": 30 } } }
+```
+
+Other keys arrive as `self.options`. Write output to the path you are given, raise
+`GenerationError` on failure (it is retried), report honestly from `check_availability()`, and
+set `is_mock = True` for anything that fakes output.
 
 ## Project folder
 
 ```text
 projects/<id>/
-  project.json          settings snapshot, stage states, task records
-  script.json           source of truth for the content; edit freely
-  scenes.json           derived plan (durations, final prompts)
-  inputs/               your script, images, clips, music
-  scenes/ voice/ music/ subtitles/ render/
+  project.json        settings, stage states, task records
+  brief.md/.json      the creative brief
+  script.json         source of truth for content and shot design; edit freely
+  storyboard.json     derived: final prompts, camera moves, durations
+  asset_plan.json     what will be generated or must be supplied
+  qa_report.json      quality check results
+  logs/production.log
+  inputs/ scenes/ voice/ music/ sfx/ subtitles/ render/
 output/<id>/
-  <id>.mp4  .srt  .ass  .otio  manifest.json  report.md      (<id>_MOCK.* if any mock was used)
+  video, .srt, .ass, .otio, manifest.json, report.md, credits.md   (<id>_MOCK.* if any mock)
 ```
 
 ## Resume model
 
-Every artifact is a *task* (`visual:scene_001`, `voice:scene_002`, `music`, `assembly`, ...)
-with a hash of its inputs: provider and options, text, sizes, source files. A task is skipped
-only when it completed, the hash is unchanged and its files exist. Editing one scene therefore
-redoes that scene and whatever depends on it. A later stage never silently regenerates an
-earlier one: it stops and names the command to run.
+Every artifact is a task (`visual:scene_001`, `voice:scene_002`, `compose:intro`, `music`,
+`assembly`, ...) with a hash of its inputs. A task is skipped only when it completed, the hash is
+unchanged and its files exist. So an edit or a setting change redoes exactly what depends on
+it. A stage never silently regenerates an earlier one: it stops and names the command to run.
 
-The state is one JSON file per project, written atomically. Run one command per project at a
-time; there is no locking.
+State is one JSON file per project, written atomically. The web interface runs one job per
+project; do not run the command line on the same project at the same time.
 
-## Adding a provider
+## Web interface safety
 
-1. Subclass the interface in `providers/<kind>/`.
-
-   ```python
-   class MyVideoProvider(VideoProvider):
-       def check_availability(self) -> Availability: ...
-       def generate_video(self, request: VideoRequest) -> GenerationResult: ...
-       def generate_image(self, request: VideoRequest) -> GenerationResult: ...
-       def get_status(self, job_id: str) -> JobStatus: ...
-   ```
-
-2. Register it in `_BUILTIN` in `providers/registry.py`, **or** without touching the package,
-   add it to `config/providers.json`:
-
-   ```json
-   { "video": { "my-model": { "class": "my_package.module:MyVideoProvider", "steps": 30 } } }
-   ```
-
-   The other keys arrive as `self.options`.
-
-3. Use it: `--video-provider my-model`, or set `providers.video` in `config/settings.json`.
-
-Rules: write output to the path you are given; raise `GenerationError` on failure; report
-honestly from `check_availability()`; set `is_mock = True` for anything that fakes output.
-`tests/unit/test_providers.py` checks the contract for built-in providers.
+It listens on 127.0.0.1 only, rejects other `Host` headers, sends no CORS headers, requires a
+custom header on every change, serves files only from project, output and asset folders, and
+shows project text as text, never as HTML.
 
 ## Decisions
 
-- **Standard library only** at runtime: argparse, urllib, dataclasses, wave. Model software
-  runs as a separate local server (ComfyUI, ACE-Step) or an optional package (Kokoro), which
-  keeps their large, conflicting dependencies out of this environment.
-- **ScriptProvider** was added to the four requested interfaces so script writing is
-  replaceable too. The default hands off to Claude Code instead of calling an API.
-- **OTIO** rather than a hand-written `.kdenlive` file: a documented, stable interchange format.
-- **Subtitle timing** is exact per scene and proportional within it. Word-level alignment would
-  need another model.
+- **Standard library only** at runtime, including the web server. Model software runs as a
+  separate local server or an optional package.
+- **script.json holds shot design** rather than a second editable storyboard file, so there is
+  one place to change a scene.
+- **Catalog files, not classes,** for creative choices: they are data.
+- **OTIO** rather than a hand-written `.kdenlive` file.

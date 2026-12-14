@@ -1,0 +1,9 @@
+{
+  "label": "Introduction, main content, summary",
+  "beats": [
+    "introduction",
+    "main content",
+    "summary"
+  ],
+  "dialogue": false
+}

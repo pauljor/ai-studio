@@ -1,0 +1,12 @@
+{
+  "label": "Documentary",
+  "description": "Factual account with context",
+  "structure": "documentary",
+  "pacing": "slow",
+  "subtitle_style": "documentary",
+  "transition": "fade",
+  "music_style": "cinematic ambient",
+  "audience": "interested adults",
+  "transition_sound": "",
+  "workflow": "standard"
+}

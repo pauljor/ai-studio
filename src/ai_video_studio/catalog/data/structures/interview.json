@@ -1,0 +1,11 @@
+{
+  "label": "Interview",
+  "beats": [
+    "introduction",
+    "question",
+    "answer",
+    "follow-up",
+    "closing"
+  ],
+  "dialogue": true
+}

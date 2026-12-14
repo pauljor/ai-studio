@@ -1,0 +1,13 @@
+{
+  "label": "Documentary lower third",
+  "font": "Arial",
+  "size": 0.05,
+  "bold": false,
+  "color": "#FFFFFF",
+  "outline_color": "#101010",
+  "outline": 0.07,
+  "box": true,
+  "position": "bottom",
+  "uppercase": false,
+  "max_chars": 42
+}

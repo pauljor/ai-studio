@@ -1,0 +1,10 @@
+{
+  "description": "Short-form + motion graphics + fast conversational, vertical",
+  "settings": {
+    "video_type": "entertainment",
+    "visual_style": "motion-graphics",
+    "storytelling": "fast-conversational",
+    "aspect_ratio": "9:16",
+    "target_duration": 20
+  }
+}

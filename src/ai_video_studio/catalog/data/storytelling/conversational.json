@@ -1,0 +1,8 @@
+{
+  "label": "Conversational",
+  "tone": "friendly and direct",
+  "narration_direction": "Speak to 'you'. Use contractions.",
+  "words_per_minute": 155,
+  "voice_speed": 1.0,
+  "music_mood": "easy, light"
+}

@@ -1,0 +1,8 @@
+{
+  "label": "Step-by-step explanation",
+  "tone": "patient and precise",
+  "narration_direction": "Number the steps. One action per scene.",
+  "words_per_minute": 140,
+  "voice_speed": 1.0,
+  "music_mood": "neutral, quiet"
+}

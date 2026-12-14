@@ -1,0 +1,12 @@
+{
+  "label": "Product demonstration",
+  "description": "Show a product working",
+  "structure": "problem-solution-result",
+  "pacing": "medium",
+  "subtitle_style": "minimal",
+  "transition": "fade",
+  "music_style": "clean modern",
+  "audience": "evaluators",
+  "transition_sound": "click",
+  "workflow": "standard"
+}

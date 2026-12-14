@@ -1,44 +1,83 @@
-"""Built-in defaults. `init` writes these to config/ and workflows/."""
+"""Built-in defaults. `init` writes these to config/.
+
+"auto" (or 0 for numbers) means: decide from the chosen video type, visual style,
+storytelling approach or hardware profile.
+"""
 
 from __future__ import annotations
 
 from typing import Any
 
 SETTINGS: dict[str, Any] = {
+    # Creative direction: independent choices from the catalog.
+    "video_type": "educational",
+    "visual_style": "realistic",
+    "storytelling": "documentary-narration",
+    "structure": "auto",
+    "pacing": "auto",
+    "audience": "auto",
+    "color_grade": "auto",
+    "workflow": "auto",
+    # Output
     "language": "en-us",
-    "voice": "af_heart",
-    "voice_speed": 1.0,
-    "music_style": "cinematic ambient",
     "aspect_ratio": "16:9",
     "resolution": "720p",
     "fps": 30,
+    "output_format": "mp4",
     "target_duration": 60,
-    "content_type": "educational",
+    # Voice and audio
+    "voice": "af_heart",
+    "voice_speed": 1.0,
+    "music_style": "auto",
+    "audio": {"music_volume_db": -18, "ducking": True, "target_lufs": -16},
+    "sound_effects": {"enabled": True, "volume_db": -10, "on_transition": "auto"},
+    # Picture and editing
     "scene_media": "video",
     "still_zoom": True,
+    "transition": {"type": "auto", "duration": 0},
+    "subtitles": {
+        "formats": ["srt", "ass"],
+        "burn_in": True,
+        "style": "auto",
+        "max_chars": 0,
+        "speaker_names": True,
+    },
+    "intro": {"title": "", "seconds": 2.5, "asset": ""},
+    "outro": {"title": "", "seconds": 2.5, "asset": ""},
+    "logo": {"asset": "", "position": "top-right", "scale": 0.1},
+    # Storage
     "output_dir": "output",
     "projects_dir": "projects",
+    "assets_dir": "assets/library",
+    # Execution
     "providers": {
         "script": "claude-code",
+        "image": "",
         "video": "comfyui",
         "voice": "kokoro",
         "music": "acestep",
+        "sfx": "synth",
         "editing": "ffmpeg",
     },
-    "subtitles": {"formats": ["srt", "ass"], "burn_in": True, "max_chars": 42},
-    "transition": {"type": "fade", "duration": 0.5},
-    "audio": {"music_volume_db": -18, "ducking": True, "target_lufs": -16},
+    "fallbacks": {"script": [], "image": [], "video": [], "voice": [], "music": []},
+    "retries": 1,
     "hardware": {
-        "encoder": "libx264",
+        "profile": "auto",
+        "encoder": "auto",
         "threads": 0,
-        "max_generation_width": 832,
-        "max_generation_height": 480,
-        "max_clip_seconds": 5,
+        "max_generation_width": 0,
+        "max_generation_height": 0,
+        "max_clip_seconds": 0,
     },
 }
 
 PROVIDERS: dict[str, Any] = {
-    "script": {"claude-code": {}, "manual": {}, "mock": {}},
+    "script": {
+        "claude-code": {},
+        "manual": {},
+        "ollama": {"url": "http://127.0.0.1:11434", "model": "", "timeout_seconds": 900},
+        "mock": {},
+    },
     "video": {
         "comfyui": {
             "url": "http://127.0.0.1:8188",
@@ -54,81 +93,15 @@ PROVIDERS: dict[str, Any] = {
         "library": {},
         "mock": {},
     },
-    "voice": {"kokoro": {"model_path": "", "voices_path": ""}, "mock": {}},
+    "voice": {"kokoro": {"model_path": "", "voices_path": ""}, "none": {}, "mock": {}},
     "music": {
         "acestep": {"url": "http://127.0.0.1:8001", "timeout_seconds": 1800},
         "library": {"path": ""},
         "none": {},
         "mock": {},
     },
+    "sfx": {"synth": {}, "library": {}, "none": {}, "mock": {}},
     "editing": {"ffmpeg": {}, "mock": {}},
 }
 
-_MOCK_GENERATION = {"script": "mock", "video": "mock", "voice": "mock", "music": "mock"}
-
-PRESETS: dict[str, Any] = {
-    "demo": {
-        "providers": _MOCK_GENERATION,
-        "target_duration": 20,
-    },
-    "shorts": {
-        "aspect_ratio": "9:16",
-        "target_duration": 30,
-        "content_type": "shorts",
-    },
-    "square": {"aspect_ratio": "1:1"},
-    "youtube-1080p": {"aspect_ratio": "16:9", "resolution": "1080p"},
-    "laptop-lite": {
-        "providers": {"video": "library", "music": "library"},
-        "scene_media": "image",
-    },
-}
-
-
-def _content_type(
-    tone: str, visual_style: str, mood: str, wpm: int, transition: str, structure: list[str]
-) -> dict[str, Any]:
-    return {
-        "tone": tone,
-        "visual_style": visual_style,
-        "music_mood": mood,
-        "words_per_minute": wpm,
-        "transition": transition,
-        "structure": structure,
-    }
-
-
-WORKFLOWS: dict[str, dict[str, Any]] = {
-    "educational": _content_type(
-        "clear and curious, explains one idea per scene",
-        "clean illustrative shot, soft even lighting, high detail",
-        "light, optimistic, unobtrusive",
-        150,
-        "fade",
-        ["hook", "context", "explanation", "example", "takeaway"],
-    ),
-    "documentary": _content_type(
-        "measured and factual",
-        "cinematic documentary footage, natural light, shallow depth of field",
-        "atmospheric, serious, slow",
-        140,
-        "fade",
-        ["cold open", "background", "turning point", "consequences", "today"],
-    ),
-    "storytelling": _content_type(
-        "warm narrative voice with a clear arc",
-        "painterly cinematic frame, rich colour, consistent characters",
-        "emotive, building",
-        140,
-        "dissolve",
-        ["setting", "conflict", "rising action", "climax", "resolution"],
-    ),
-    "shorts": _content_type(
-        "punchy, fast, one strong hook",
-        "bold vertical composition, vivid colour, dynamic motion",
-        "energetic, upbeat",
-        165,
-        "slideleft",
-        ["hook", "payoff", "call to action"],
-    ),
-}
+PRESETS: dict[str, Any] = {}  # built-in presets live in the catalog

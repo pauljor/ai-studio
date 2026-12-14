@@ -1,0 +1,4 @@
+{
+  "label": "Warm",
+  "filter": "colorbalance=rs=0.05:bs=-0.05:rm=0.03:bm=-0.03,eq=contrast=1.05"
+}

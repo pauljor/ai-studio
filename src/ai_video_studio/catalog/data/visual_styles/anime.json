@@ -1,0 +1,13 @@
+{
+  "label": "Anime",
+  "prompt": "anime style, cel shading, detailed background art",
+  "lighting": "painted light",
+  "color_grade": "vivid",
+  "camera_movements": [
+    "zoom-in",
+    "pan-right",
+    "zoom-out",
+    "pan-left"
+  ],
+  "negative_prompt": "photograph, 3d render"
+}

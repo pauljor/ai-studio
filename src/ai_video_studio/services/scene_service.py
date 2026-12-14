@@ -1,32 +1,29 @@
-"""Stage 3: scene durations, visual prompts, visual generation and the timeline."""
+"""Visual generation per scene, and the shared timeline."""
 
 from __future__ import annotations
 
 import math
+import shutil
 from collections.abc import Callable, Sequence
 from dataclasses import replace
-from pathlib import Path
-from typing import Any
+from typing import cast
 
-from ai_video_studio.core.errors import GenerationError, StudioError
+from ai_video_studio.core.errors import MissingInputError, StudioError
 from ai_video_studio.core.task_manager import Work
 from ai_video_studio.models import Scene, Timeline, TimelineScene
-from ai_video_studio.providers.base import VideoRequest
+from ai_video_studio.providers.base import (
+    IMAGE_TO_IMAGE,
+    IMAGE_TO_VIDEO,
+    Provider,
+    VideoProvider,
+    VideoRequest,
+)
 from ai_video_studio.services.context import StageContext
-from ai_video_studio.utils.files import fingerprint
+from ai_video_studio.services.storyboard import Shot, shots
+from ai_video_studio.utils.files import file_signature, fingerprint
+from ai_video_studio.utils.media import verify_media
 
-NEGATIVE_PROMPT = "text, subtitles, watermark, logo, blurry, low quality, distorted, deformed"
-
-
-def estimate_duration(narration: str, words_per_minute: float = 150) -> float:
-    words = max(len(narration.split()), len(narration) // 6)  # covers scripts without spaces
-    return round(max(2.0, words / words_per_minute * 60 + 0.8), 2)
-
-
-def build_visual_prompt(scene: Scene, style: dict[str, Any]) -> str:
-    look = str(style.get("visual_style", ""))
-    prompt = scene.visual_prompt.strip().rstrip(".,")
-    return prompt if not look or look in prompt else f"{prompt}, {look}"
+LEAD_IN = 0.25
 
 
 def generation_size(width: int, height: int, max_width: int, max_height: int) -> tuple[int, int]:
@@ -40,117 +37,159 @@ def generation_size(width: int, height: int, max_width: int, max_height: int) ->
 
 
 def build_timeline(
-    scene_ids: Sequence[str],
-    voice_durations: Sequence[float],
-    overlap: float,
-    fps: int,
-    visuals: Sequence[Path | None] | None = None,
+    parts: Sequence[TimelineScene], fps: int, holds: Sequence[float], tail: float
 ) -> Timeline:
-    """Each scene lasts as long as its narration plus breathing room, on frame boundaries."""
-    scenes = []
+    """Set each part's start and length.
+
+    `parts` carry voice_duration and the hand-over (transition, overlap). A part lasts
+    as long as its narration plus breathing room (or its hold), on frame boundaries.
+    """
+    scenes: list[TimelineScene] = []
     start = 0.0
-    for index, (scene_id, voice) in enumerate(zip(scene_ids, voice_durations, strict=True)):
-        lead = 0.25 if index == 0 else overlap + 0.15
-        duration = math.ceil((lead + voice + 0.3) * fps) / fps
+    incoming = 0.0
+    for index, (part, hold) in enumerate(zip(parts, holds, strict=True)):
+        lead = LEAD_IN if index == 0 else incoming + 0.15
+        wanted = max(hold, lead + part.voice_duration + tail if part.voice_duration else 0.0)
+        duration = math.ceil(max(wanted, 1.0) * fps - 1e-6) / fps
+        overlap = 0.0 if index == len(parts) - 1 else min(part.overlap, duration / 2)
         scenes.append(
-            TimelineScene(
-                scene_id=scene_id,
+            replace(
+                part,
                 start=start,
                 duration=duration,
-                voice_start=start + lead,
-                voice_duration=voice,
-                visual=visuals[index] if visuals else None,
+                voice_start=start + lead if part.voice_duration else start,
+                overlap=overlap,
+                transition=part.transition if overlap else "none",
             )
         )
         start += duration
+        incoming = overlap
     return Timeline(scenes)
 
 
-def _request(ctx: StageContext, scene: Scene) -> VideoRequest:
+def video_request(ctx: StageContext, shot: Shot) -> VideoRequest:
     hardware = ctx.settings["hardware"]
-    spec = ctx.render_spec
+    limits = {"max_generation_width": 1280, "max_generation_height": 720, "max_clip_seconds": 5}
+    if hardware["profile"] != "auto":
+        limits.update(ctx.config.catalog.get("hardware", hardware["profile"]))
+    limits.update({k: hardware[k] for k in list(limits) if hardware.get(k)})
     width, height = generation_size(
-        spec.width, spec.height,
-        hardware["max_generation_width"], hardware["max_generation_height"],
-    )  # fmt: skip
-    wpm = float(ctx.style.get("words_per_minute", 150))
-    wanted = scene.estimated_duration or estimate_duration(scene.narration, wpm)
+        *ctx.frame, limits["max_generation_width"], limits["max_generation_height"]
+    )
     return VideoRequest(
-        scene_id=scene.id,
-        prompt=build_visual_prompt(scene, ctx.style),
-        negative_prompt=NEGATIVE_PROMPT,
-        output_stem=ctx.directory / "scenes" / scene.id,
+        scene_id=shot.scene.id,
+        prompt=shot.prompt,
+        negative_prompt=shot.negative_prompt,
+        output_stem=ctx.directory / "scenes" / shot.scene.id,
         width=width,
         height=height,
-        duration=min(wanted, float(hardware["max_clip_seconds"])),
-        seed=int(fingerprint(ctx.project.id, scene.id)[:8], 16),
+        duration=min(shot.estimated_duration, float(limits["max_clip_seconds"])),
+        seed=int(fingerprint(ctx.project.id, shot.scene.id)[:8], 16),
+        reference_images=tuple(shot.references),
+        init_image=ctx.file_for(shot.scene.source_image) if shot.scene.source_image else None,
         inputs_dir=ctx.inputs_dir,
     )
 
 
-def visual_hash(ctx: StageContext, scene: Scene) -> str:
-    request = _request(ctx, scene)
-    provider = ctx.video_provider
+def _chain(ctx: StageContext, shot: Shot) -> list[Provider]:
+    kind = "image" if shot.media == "image" else "video"
+    return ctx.chain(kind, shot.scene.visual_provider)
+
+
+def _hash(ctx: StageContext, shot: Shot, provider: Provider) -> str:
+    if shot.media == "asset":
+        return fingerprint("asset", file_signature(ctx.file_for(shot.scene.asset)))
+    request = video_request(ctx, shot)
+    still = ctx.provider("image", shot.scene.visual_provider)
     return fingerprint(
         provider.cache_key(),
-        ctx.settings["scene_media"],
+        still.cache_key() if shot.media == "image-to-video" else None,
+        shot.media,
         request.prompt,
+        request.negative_prompt,
         request.width,
         request.height,
         request.duration,
-        provider.source_signature(request),
+        [file_signature(p) for p in request.reference_images],
+        file_signature(request.init_image),
+        cast(VideoProvider, provider).source_signature(request),
     )
 
 
-def _generate(ctx: StageContext, scene: Scene) -> Work:
-    provider = ctx.video_provider
-    request = _request(ctx, scene)
-    mode = ctx.settings["scene_media"]
-    if mode == "image":
+def visual_current(ctx: StageContext, shot: Shot) -> bool:
+    chain = [ctx.provider("video")] if shot.media == "asset" else _chain(ctx, shot)
+    task_id = f"visual:{shot.scene.id}"
+    return any(ctx.tasks.is_current(task_id, _hash(ctx, shot, p)) for p in chain)
+
+
+def _generate(ctx: StageContext, shot: Shot, provider: VideoProvider) -> Work:
+    if shot.media == "asset":
+        source = ctx.file_for(shot.scene.asset)
+        target = ctx.directory / "scenes" / f"{shot.scene.id}{source.suffix.lower()}"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        verify_media(target)
+        return Work([target], "asset", metadata={"asset": shot.scene.asset})
+    request = video_request(ctx, shot)
+    mock = provider.is_mock
+    needed = IMAGE_TO_IMAGE if shot.media == "image" else IMAGE_TO_VIDEO
+    if request.init_image and needed not in provider.capabilities():
+        raise MissingInputError(
+            f"'{provider.name}' cannot do {needed}, which {shot.scene.id} asks for",
+            "Remove 'source_image' from the scene or use a provider that supports it.",
+        )
+    if shot.media == "image":
         result = provider.generate_image(request)
-    elif mode == "video":
+    elif shot.media == "video" or request.init_image:
         result = provider.generate_video(request)
     else:
-        still = provider.generate_image(
-            replace(request, output_stem=ctx.directory / "scenes" / f"{scene.id}_still")
+        image = cast(VideoProvider, ctx.provider("image", shot.scene.visual_provider))
+        image.require_available()
+        still = image.generate_image(
+            replace(request, output_stem=ctx.directory / "scenes" / f"{shot.scene.id}_still")
         )
+        mock = mock or still.is_mock
         result = provider.generate_video(replace(request, init_image=still.path))
-    if not result.path.is_file():
-        raise GenerationError(f"Provider '{provider.name}' returned no file for {scene.id}")
-    return Work([result.path], provider.name, result.is_mock, result.metadata)
+    verify_media(result.path)
+    return Work([result.path], provider.name, mock or result.is_mock, result.metadata)
 
 
-def for_each_scene(ctx: StageContext, action: Callable[[Scene], None]) -> None:
+def for_each_scene(ctx: StageContext, action: Callable[[int, Scene], None]) -> None:
     """Try every scene, then report all failures together."""
     failures: list[str] = []
-    for scene in ctx.script.scenes:
+    first: StudioError | None = None
+    for index, scene in enumerate(ctx.script.scenes):
         try:
-            action(scene)
+            action(index, scene)
         except StudioError as exc:
+            first = first or exc
             failures.append(f"{scene.id}: {exc}" + (f" ({exc.hint})" if exc.hint else ""))
             ctx.progress(f"  {scene.id}: FAILED")
-    if failures:
-        raise GenerationError(
+    if first:
+        raise type(first)(
             f"{len(failures)} of {len(ctx.script.scenes)} scenes failed:\n" + "\n".join(failures),
             "Fix the cause and run the same command again; finished scenes are kept.",
         )
 
 
-def run_scene_stage(ctx: StageContext) -> None:
-    pending = [
-        s for s in ctx.script.scenes
-        if ctx.force or not ctx.tasks.is_current(f"visual:{s.id}", visual_hash(ctx, s))
-    ]  # fmt: skip
-    if pending:
-        ctx.video_provider.require_available()
+def run_visuals(ctx: StageContext) -> None:
+    board = shots(ctx)
 
-    def one(scene: Scene) -> None:
+    def one(index: int, scene: Scene) -> None:
+        shot = board[index]
+        task_id = f"visual:{scene.id}"
+        if not ctx.force and visual_current(ctx, shot):
+            ctx.progress(f"  {scene.id} visual: already done, skipped")
+            return
+        asset = shot.media == "asset"
+        provider = ctx.provider("video") if asset else ctx.usable(_chain(ctx, shot))
         ctx.tasks.run(
-            f"visual:{scene.id}",
-            visual_hash(ctx, scene),
-            lambda: _generate(ctx, scene),
+            task_id,
+            _hash(ctx, shot, provider),
+            lambda: _generate(ctx, shot, cast(VideoProvider, provider)),
             label=f"{scene.id} visual",
             force=ctx.force,
+            retries=ctx.settings["retries"],
         )
 
     for_each_scene(ctx, one)

@@ -1,0 +1,8 @@
+{
+  "label": "Slow",
+  "rate": 0.92,
+  "transition_duration": 0.8,
+  "tail": 0.6,
+  "max_scene_seconds": 12,
+  "motion": 0.06
+}

@@ -1,0 +1,11 @@
+{
+  "label": "Watercolor",
+  "prompt": "watercolour painting, soft washes, paper texture",
+  "lighting": "diffuse light",
+  "color_grade": "none",
+  "camera_movements": [
+    "zoom-in",
+    "zoom-out"
+  ],
+  "negative_prompt": "photograph, hard edges"
+}

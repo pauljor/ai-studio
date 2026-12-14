@@ -1,0 +1,8 @@
+{
+  "label": "Documentary narration",
+  "tone": "measured, factual, clear",
+  "narration_direction": "Third person. State facts plainly and give context.",
+  "words_per_minute": 145,
+  "voice_speed": 1.0,
+  "music_mood": "thoughtful, understated"
+}

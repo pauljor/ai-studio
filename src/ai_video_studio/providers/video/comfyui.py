@@ -16,6 +16,11 @@ from typing import Any
 
 from ai_video_studio.core.errors import ConfigError, GenerationError
 from ai_video_studio.providers.base import (
+    IMAGE_TO_IMAGE,
+    IMAGE_TO_VIDEO,
+    REFERENCE_IMAGES,
+    TEXT_TO_IMAGE,
+    TEXT_TO_VIDEO,
     Availability,
     GenerationResult,
     JobStatus,
@@ -58,6 +63,23 @@ def round_to(value: int, step: int = 32) -> int:
 
 
 class ComfyUIVideoProvider(VideoProvider):
+    limitations = (
+        "image-to-image and reference images need your own exported workflow (see INSTALLATION.md)"
+    )
+
+    def capabilities(self) -> frozenset[str]:
+        found = {TEXT_TO_IMAGE, TEXT_TO_VIDEO, IMAGE_TO_VIDEO}
+        custom = self.options.get("workflows", {})
+        if "i2i" in custom:
+            found.add(IMAGE_TO_IMAGE)
+        if any(
+            "{{reference_image}}" in Path(p).read_text(encoding="utf-8")
+            for p in custom.values()
+            if Path(p).is_file()
+        ):
+            found.add(REFERENCE_IMAGES)
+        return frozenset(found)
+
     @property
     def url(self) -> str:
         return str(
@@ -82,9 +104,11 @@ class ComfyUIVideoProvider(VideoProvider):
         return Availability(True, f"ComfyUI at {self.url} ({devices})")
 
     def build_workflow(
-        self, request: VideoRequest, mode: str, uploaded_image: str = ""
+        self, request: VideoRequest, mode: str, uploaded_image: str = "", reference: str = ""
     ) -> dict[str, Any]:
         custom = self.options.get("workflows", {}).get(mode)
+        if not custom and mode not in DEFAULT_WORKFLOWS:
+            raise ConfigError(f"No ComfyUI workflow is configured for '{mode}'")
         path = Path(custom) if custom else TEMPLATES / DEFAULT_WORKFLOWS[mode]
         if not path.is_file():
             raise ConfigError(f"ComfyUI workflow not found: {path}")
@@ -103,6 +127,7 @@ class ComfyUIVideoProvider(VideoProvider):
             "text_encoder": self.options.get("text_encoder", ""),
             "vae": self.options.get("vae", ""),
             "image": uploaded_image,
+            "reference_image": reference,
             "filename_prefix": f"aivs/{request.scene_id}",
         }
         workflow: dict[str, Any] = fill_placeholders(read_json(path), values)
@@ -164,16 +189,19 @@ class ComfyUIVideoProvider(VideoProvider):
         download(f"{self.url}/view?{query}", target)
         return target
 
+    def _upload(self, image: Path) -> str:
+        body, content_type = multipart_file("image", image)
+        response = request_json(
+            f"{self.url}/upload/image", body=body, headers={"Content-Type": content_type}
+        )
+        return "/".join(filter(None, [response.get("subfolder"), response["name"]]))
+
     def _generate(self, request: VideoRequest, mode: str) -> GenerationResult:
-        uploaded = ""
-        if mode == "i2v":
-            assert request.init_image is not None
-            body, content_type = multipart_file("image", request.init_image)
-            response = request_json(
-                f"{self.url}/upload/image", body=body, headers={"Content-Type": content_type}
-            )
-            uploaded = "/".join(filter(None, [response.get("subfolder"), response["name"]]))
-        job_id = self.submit(self.build_workflow(request, mode, uploaded))
+        uploaded = self._upload(request.init_image) if request.init_image else ""
+        reference = ""
+        if request.reference_images and REFERENCE_IMAGES in self.capabilities():
+            reference = self._upload(request.reference_images[0])
+        job_id = self.submit(self.build_workflow(request, mode, uploaded, reference))
         self._wait(job_id)
         path = self._fetch_output(job_id, request.output_stem)
         return GenerationResult(path, self.name, metadata={"job_id": job_id, "mode": mode})
@@ -182,4 +210,4 @@ class ComfyUIVideoProvider(VideoProvider):
         return self._generate(request, "i2v" if request.init_image else "t2v")
 
     def generate_image(self, request: VideoRequest) -> GenerationResult:
-        return self._generate(request, "image")
+        return self._generate(request, "i2i" if request.init_image else "image")

@@ -1,0 +1,13 @@
+{
+  "label": "Motion graphics",
+  "prompt": "motion graphics, geometric shapes, bold flat colour, infographic layout",
+  "lighting": "flat",
+  "color_grade": "vivid",
+  "camera_movements": [
+    "zoom-in",
+    "pan-up",
+    "zoom-out",
+    "pan-left"
+  ],
+  "negative_prompt": "photograph"
+}

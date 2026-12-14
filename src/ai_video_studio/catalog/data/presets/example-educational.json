@@ -1,0 +1,9 @@
+{
+  "description": "Educational + 2D animation + documentary narration",
+  "settings": {
+    "video_type": "educational",
+    "visual_style": "2d-animation",
+    "storytelling": "documentary-narration",
+    "target_duration": 45
+  }
+}

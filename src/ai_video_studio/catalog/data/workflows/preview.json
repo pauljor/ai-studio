@@ -1,0 +1,11 @@
+{
+  "label": "Plan only (no media generated)",
+  "stages": [
+    "requirements",
+    "script",
+    "script-check",
+    "storyboard",
+    "storyboard-check",
+    "asset-plan"
+  ]
+}

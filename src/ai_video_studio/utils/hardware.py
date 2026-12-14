@@ -308,3 +308,13 @@ def recommend(info: HardwareInfo) -> list[Recommendation]:
     else:
         add("Disk space", SUPPORTED, f"{info.disk_free_gb:g} GB free.")
     return results
+
+
+def profile_name(info: HardwareInfo) -> str:
+    """Which catalog hardware profile fits this machine."""
+    vram = info.nvidia_vram_gb
+    if vram >= 12:
+        return "high-gpu"
+    if vram >= 8:
+        return "mid-gpu"
+    return "low-vram" if vram > 0 else "cpu-only"

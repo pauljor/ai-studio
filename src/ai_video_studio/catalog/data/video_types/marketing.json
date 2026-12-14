@@ -1,0 +1,12 @@
+{
+  "label": "Marketing and promotional",
+  "description": "Persuade towards an action",
+  "structure": "problem-solution-result",
+  "pacing": "fast",
+  "subtitle_style": "bold-caption",
+  "transition": "slideleft",
+  "music_style": "upbeat corporate",
+  "audience": "prospective customers",
+  "transition_sound": "whoosh",
+  "workflow": "standard"
+}

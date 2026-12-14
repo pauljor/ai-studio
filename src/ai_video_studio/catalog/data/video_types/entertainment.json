@@ -1,0 +1,12 @@
+{
+  "label": "Short-form entertainment",
+  "description": "Fast, hook-first social video",
+  "structure": "hook-explain-conclude",
+  "pacing": "fast",
+  "subtitle_style": "bold-caption",
+  "transition": "slideleft",
+  "music_style": "upbeat electronic",
+  "audience": "social media viewers",
+  "transition_sound": "whoosh",
+  "workflow": "standard"
+}

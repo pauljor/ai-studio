@@ -1,0 +1,11 @@
+{
+  "label": "Documentary",
+  "beats": [
+    "cold open",
+    "background",
+    "turning point",
+    "consequences",
+    "today"
+  ],
+  "dialogue": false
+}

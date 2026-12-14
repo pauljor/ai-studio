@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from ai_video_studio.cli import commands
+from ai_video_studio.core import orchestrator
 from ai_video_studio.core.orchestrator import Orchestrator
 from ai_video_studio.utils import ffmpeg
 
@@ -19,6 +20,7 @@ MOCK_ALL = {
         "video": "mock",
         "voice": "mock",
         "music": "mock",
+        "sfx": "mock",
         "editing": "mock",
     },
     "target_duration": 15,
@@ -31,7 +33,9 @@ def isolated_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in list(os.environ):
         if name.startswith("AIVS_") and name not in ("AIVS_FFMPEG", "AIVS_FFPROBE"):
             monkeypatch.delenv(name)
-    # Port 9 (discard) is never a model server.
+    # No hardware probing, and port 9 (discard) is never a model server.
+    monkeypatch.setattr(orchestrator, "detected_profile", lambda _: "cpu-only")
+    monkeypatch.setenv("AIVS_OLLAMA_URL", "http://127.0.0.1:9")
     monkeypatch.setenv("AIVS_COMFYUI_URL", "http://127.0.0.1:9")
     monkeypatch.setenv("AIVS_ACESTEP_URL", "http://127.0.0.1:9")
 

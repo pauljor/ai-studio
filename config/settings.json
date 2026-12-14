@@ -1,23 +1,36 @@
 {
+  "video_type": "educational",
+  "visual_style": "realistic",
+  "storytelling": "documentary-narration",
+  "structure": "auto",
+  "pacing": "auto",
+  "audience": "auto",
+  "color_grade": "auto",
+  "workflow": "auto",
   "language": "en-us",
-  "voice": "af_heart",
-  "voice_speed": 1.0,
-  "music_style": "cinematic ambient",
   "aspect_ratio": "16:9",
   "resolution": "720p",
   "fps": 30,
+  "output_format": "mp4",
   "target_duration": 60,
-  "content_type": "educational",
+  "voice": "af_heart",
+  "voice_speed": 1.0,
+  "music_style": "auto",
+  "audio": {
+    "music_volume_db": -18,
+    "ducking": true,
+    "target_lufs": -16
+  },
+  "sound_effects": {
+    "enabled": true,
+    "volume_db": -10,
+    "on_transition": "auto"
+  },
   "scene_media": "video",
   "still_zoom": true,
-  "output_dir": "output",
-  "projects_dir": "projects",
-  "providers": {
-    "script": "claude-code",
-    "video": "comfyui",
-    "voice": "kokoro",
-    "music": "acestep",
-    "editing": "ffmpeg"
+  "transition": {
+    "type": "auto",
+    "duration": 0
   },
   "subtitles": {
     "formats": [
@@ -25,22 +38,51 @@
       "ass"
     ],
     "burn_in": true,
-    "max_chars": 42
+    "style": "auto",
+    "max_chars": 0,
+    "speaker_names": true
   },
-  "transition": {
-    "type": "fade",
-    "duration": 0.5
+  "intro": {
+    "title": "",
+    "seconds": 2.5,
+    "asset": ""
   },
-  "audio": {
-    "music_volume_db": -18,
-    "ducking": true,
-    "target_lufs": -16
+  "outro": {
+    "title": "",
+    "seconds": 2.5,
+    "asset": ""
   },
+  "logo": {
+    "asset": "",
+    "position": "top-right",
+    "scale": 0.1
+  },
+  "output_dir": "output",
+  "projects_dir": "projects",
+  "assets_dir": "assets/library",
+  "providers": {
+    "script": "claude-code",
+    "image": "",
+    "video": "comfyui",
+    "voice": "kokoro",
+    "music": "acestep",
+    "sfx": "synth",
+    "editing": "ffmpeg"
+  },
+  "fallbacks": {
+    "script": [],
+    "image": [],
+    "video": [],
+    "voice": [],
+    "music": []
+  },
+  "retries": 1,
   "hardware": {
-    "encoder": "libx264",
+    "profile": "auto",
+    "encoder": "auto",
     "threads": 0,
-    "max_generation_width": 832,
-    "max_generation_height": 480,
-    "max_clip_seconds": 5
+    "max_generation_width": 0,
+    "max_generation_height": 0,
+    "max_clip_seconds": 0
   }
 }

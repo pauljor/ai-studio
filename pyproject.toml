@@ -21,7 +21,12 @@ ai-video-studio = "ai_video_studio.main:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-ai_video_studio = ["py.typed", "providers/video/comfy_workflows/*.json"]
+ai_video_studio = [
+    "py.typed",
+    "providers/video/comfy_workflows/*.json",
+    "catalog/data/*/*.json",
+    "ui/static/*",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

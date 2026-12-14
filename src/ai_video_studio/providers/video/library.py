@@ -5,8 +5,11 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from ai_video_studio.core.errors import GenerationError
+from ai_video_studio.core.errors import MissingInputError
 from ai_video_studio.providers.base import (
+    IMAGE_TO_VIDEO,
+    TEXT_TO_IMAGE,
+    TEXT_TO_VIDEO,
     Availability,
     GenerationResult,
     JobStatus,
@@ -28,6 +31,11 @@ def find_input(inputs_dir: Path, stem: str, suffixes: tuple[str, ...]) -> Path |
 
 
 class LibraryVideoProvider(VideoProvider):
+    limitations = "uses only files you supply"
+
+    def capabilities(self) -> frozenset[str]:
+        return frozenset({TEXT_TO_IMAGE, TEXT_TO_VIDEO, IMAGE_TO_VIDEO})
+
     def check_availability(self) -> Availability:
         return Availability(True, "uses files you place in projects/<id>/inputs")
 
@@ -45,7 +53,7 @@ class LibraryVideoProvider(VideoProvider):
             else None
         )
         if source is None:
-            raise GenerationError(
+            raise MissingInputError(
                 f"No file for {request.scene_id}",
                 f"Add {request.scene_id} ({', '.join(suffixes)}) to {request.inputs_dir}. "
                 f"Prompt: {request.prompt}",

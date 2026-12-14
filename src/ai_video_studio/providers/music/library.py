@@ -5,7 +5,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from ai_video_studio.core.errors import GenerationError
+from ai_video_studio.core.errors import MissingInputError
 from ai_video_studio.providers.base import (
     Availability,
     GenerationResult,
@@ -35,7 +35,7 @@ class LibraryMusicProvider(MusicProvider):
     def generate_music(self, request: MusicRequest) -> GenerationResult:
         source = self._source(request.inputs_dir)
         if source is None:
-            raise GenerationError(
+            raise MissingInputError(
                 "No music file found",
                 f"Add music.wav or music.mp3 to {request.inputs_dir}, "
                 "or use --music-provider none.",
