@@ -1,0 +1,21 @@
+{
+  "title": "The History of Artificial Intelligence",
+  "language": "en-us",
+  "mood": "curious, optimistic",
+  "scenes": [
+    {
+      "id": "scene_001",
+      "narration": "In 1950, Alan Turing asked a simple question: can machines think?",
+      "visual_prompt": "A 1950s study, a mathematician writing at a wooden desk, warm lamp light",
+      "description": "Turing's question",
+      "mood": "quiet wonder"
+    },
+    {
+      "id": "scene_002",
+      "narration": "Six years later, a summer workshop at Dartmouth gave the field its name.",
+      "visual_prompt": "Researchers gathered around a chalkboard in a sunlit 1950s classroom",
+      "description": "The Dartmouth workshop",
+      "mood": "energetic"
+    }
+  ]
+}

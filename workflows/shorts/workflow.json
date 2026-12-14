@@ -1,0 +1,12 @@
+{
+  "tone": "punchy, fast, one strong hook",
+  "visual_style": "bold vertical composition, vivid colour, dynamic motion",
+  "music_mood": "energetic, upbeat",
+  "words_per_minute": 165,
+  "transition": "slideleft",
+  "structure": [
+    "hook",
+    "payoff",
+    "call to action"
+  ]
+}

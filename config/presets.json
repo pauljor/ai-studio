@@ -1,0 +1,30 @@
+{
+  "demo": {
+    "providers": {
+      "script": "mock",
+      "video": "mock",
+      "voice": "mock",
+      "music": "mock"
+    },
+    "target_duration": 20
+  },
+  "shorts": {
+    "aspect_ratio": "9:16",
+    "target_duration": 30,
+    "content_type": "shorts"
+  },
+  "square": {
+    "aspect_ratio": "1:1"
+  },
+  "youtube-1080p": {
+    "aspect_ratio": "16:9",
+    "resolution": "1080p"
+  },
+  "laptop-lite": {
+    "providers": {
+      "video": "library",
+      "music": "library"
+    },
+    "scene_media": "image"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "language": "en-us",
+  "voice": "af_heart",
+  "voice_speed": 1.0,
+  "music_style": "cinematic ambient",
+  "aspect_ratio": "16:9",
+  "resolution": "720p",
+  "fps": 30,
+  "target_duration": 60,
+  "content_type": "educational",
+  "scene_media": "video",
+  "still_zoom": true,
+  "output_dir": "output",
+  "projects_dir": "projects",
+  "providers": {
+    "script": "claude-code",
+    "video": "comfyui",
+    "voice": "kokoro",
+    "music": "acestep",
+    "editing": "ffmpeg"
+  },
+  "subtitles": {
+    "formats": [
+      "srt",
+      "ass"
+    ],
+    "burn_in": true,
+    "max_chars": 42
+  },
+  "transition": {
+    "type": "fade",
+    "duration": 0.5
+  },
+  "audio": {
+    "music_volume_db": -18,
+    "ducking": true,
+    "target_lufs": -16
+  },
+  "hardware": {
+    "encoder": "libx264",
+    "threads": 0,
+    "max_generation_width": 832,
+    "max_generation_height": 480,
+    "max_clip_seconds": 5
+  }
+}

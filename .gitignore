@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated media and project state
+/projects/*
+!/projects/.gitkeep
+/output/*
+!/output/.gitkeep
+/assets/*/*
+!/assets/*/.gitkeep
+
+# Model weights never belong in git
+/models/
+*.safetensors
+*.gguf
+*.onnx
+*.ckpt
+*.pt
+voices*.bin

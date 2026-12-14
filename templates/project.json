@@ -1,0 +1,23 @@
+{
+  "id": "the-history-of-artificial-intell-a1b2c3",
+  "topic": "The History of Artificial Intelligence",
+  "created_at": "2026-01-01T00:00:00+00:00",
+  "settings": "A snapshot of config/settings.json merged with the preset and command-line options",
+  "source_script": "",
+  "stages": {
+    "input": { "status": "completed", "updated_at": "2026-01-01T00:00:00+00:00", "error": "" }
+  },
+  "tasks": {
+    "visual:scene_001": {
+      "status": "completed",
+      "input_hash": "0123456789abcdef",
+      "outputs": ["scenes/scene_001.mp4"],
+      "provider": "comfyui",
+      "is_mock": false,
+      "attempts": 1,
+      "error": "",
+      "updated_at": "2026-01-01T00:05:00+00:00",
+      "metadata": {}
+    }
+  }
+}

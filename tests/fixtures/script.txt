@@ -1,0 +1,5 @@
+# A tiny narration used by the tests
+
+Computers began as machines that only did arithmetic.
+
+Then people asked whether a machine could think. That question started a field of research.

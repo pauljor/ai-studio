@@ -1,0 +1,44 @@
+{
+  "script": {
+    "claude-code": {},
+    "manual": {},
+    "mock": {}
+  },
+  "video": {
+    "comfyui": {
+      "url": "http://127.0.0.1:8188",
+      "timeout_seconds": 3600,
+      "fps": 24,
+      "steps": 20,
+      "cfg": 5.0,
+      "model": "wan2.2_ti2v_5B_fp16.safetensors",
+      "text_encoder": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "vae": "wan2.2_vae.safetensors",
+      "workflows": {}
+    },
+    "library": {},
+    "mock": {}
+  },
+  "voice": {
+    "kokoro": {
+      "model_path": "",
+      "voices_path": ""
+    },
+    "mock": {}
+  },
+  "music": {
+    "acestep": {
+      "url": "http://127.0.0.1:8001",
+      "timeout_seconds": 1800
+    },
+    "library": {
+      "path": ""
+    },
+    "none": {},
+    "mock": {}
+  },
+  "editing": {
+    "ffmpeg": {},
+    "mock": {}
+  }
+}
