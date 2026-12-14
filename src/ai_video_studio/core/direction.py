@@ -1,7 +1,8 @@
 """Resolve the independent creative choices into the values production code uses.
 
-Services read a Direction; none of them knows the name of a video type, style or
-storytelling approach, so new combinations need no new code.
+A visual style may also name its own caption style and music mood. Services read a
+Direction; none of them knows the name of a video type, style or storytelling approach, so new
+combinations need no new code.
 """
 
 from __future__ import annotations
@@ -58,7 +59,8 @@ def resolve(settings: dict[str, Any], catalog: Catalog) -> Direction:
     pacing = catalog.get("pacing", pick(settings["pacing"], video["pacing"]))
     grade = catalog.get("color_grades", pick(settings["color_grade"], look["color_grade"]))
     subtitle = catalog.get(
-        "subtitle_styles", pick(settings["subtitles"]["style"], video["subtitle_style"])
+        "subtitle_styles",
+        pick(settings["subtitles"]["style"], look.get("subtitle_style") or video["subtitle_style"]),
     )
     if settings["subtitles"]["max_chars"]:
         subtitle["max_chars"] = settings["subtitles"]["max_chars"]
@@ -98,7 +100,8 @@ def resolve(settings: dict[str, Any], catalog: Catalog) -> Direction:
         ),
         subtitle=subtitle,
         music_prompt=pick(
-            settings["music_style"], f"{video['music_style']}, {telling['music_mood']}"
+            settings["music_style"],
+            look.get("music_style") or f"{video['music_style']}, {telling['music_mood']}",
         ),
         workflow=workflow_id,
         stages=list(catalog.get("workflows", workflow_id)["stages"]),

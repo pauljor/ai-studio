@@ -118,3 +118,15 @@ def test_index_is_readable_json(tmp_path: Path) -> None:
     source.write_bytes(b"x")
     library.add(source, "sfx", licence="CC0")
     assert json.loads(library.index.read_text(encoding="utf-8"))["a"][0]["licence"] == "CC0"
+
+
+def test_a_visual_style_can_set_captions_and_music(tmp_path: Path) -> None:
+    built_in = Catalog(tmp_path)
+    chalk = resolve(defaults.SETTINGS, built_in)
+    assert chalk.visual_style == "chalkboard"
+    assert chalk.subtitle["label"] == "Chalk"
+    assert chalk.music_prompt.startswith("curious")
+
+    plain = resolve(deep_merge(defaults.SETTINGS, {"visual_style": "realistic"}), built_in)
+    assert plain.subtitle["label"] != "Chalk"
+    assert not plain.music_prompt.startswith("curious")

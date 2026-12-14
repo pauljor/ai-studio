@@ -11,7 +11,7 @@ from typing import Any
 SETTINGS: dict[str, Any] = {
     # Creative direction: independent choices from the catalog.
     "video_type": "educational",
-    "visual_style": "realistic",
+    "visual_style": "chalkboard",
     "storytelling": "documentary-narration",
     "structure": "auto",
     "pacing": "auto",

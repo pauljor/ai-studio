@@ -96,7 +96,7 @@ The result is stored in the project; change it later with `configure`.
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| `video_type`, `visual_style`, `storytelling` | educational, realistic, documentary-narration | see `catalog` |
+| `video_type`, `visual_style`, `storytelling` | educational, chalkboard, documentary-narration | see `catalog` |
 | `structure`, `pacing`, `audience`, `color_grade`, `workflow`, `music_style` | `auto` | from the catalog |
 | `aspect_ratio` | `16:9` | also `9:16`, `1:1`, `4:5` |
 | `resolution`, `fps`, `output_format` | `720p`, `30`, `mp4` | 480p to 1440p; `webm`, `mov` |

@@ -1,0 +1,13 @@
+{
+  "label": "Chalk",
+  "font": "Ink Free",
+  "size": 0.076,
+  "bold": true,
+  "color": "#FFF9D6",
+  "outline_color": "#14241C",
+  "outline": 0.1,
+  "box": false,
+  "position": "bottom",
+  "uppercase": false,
+  "max_chars": 42
+}

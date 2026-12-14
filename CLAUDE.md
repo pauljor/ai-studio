@@ -10,6 +10,14 @@ scripts, choose settings and diagnose failures.
 - Never download large models without the user asking. Give them the command instead.
 - Do not call an integration "working" unless you ran it against the real service.
 
+## Default look
+
+The default visual style is `chalkboard`: chalkboard motion graphics, chalk captions (Windows
+font Ink Free) and curious, science-lab music. The studio does not draw animation itself: supply one
+clip per scene in `inputs/` (`scene_001.mp4`) and set `scene_media` to `video`.
+Preferred track, if `assets/music/investigations.mp3` exists: copy it to `inputs/music.mp3` and
+add to `inputs/credits.md`: "Investigations" by Kevin MacLeod (incompetech.com), CC BY 3.0.
+
 ## Making a video
 
 1. `python -m ai_video_studio doctor` to see what is available.

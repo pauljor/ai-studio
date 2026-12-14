@@ -1,0 +1,91 @@
+{
+  "title": "How Rainbows Form",
+  "language": "en-us",
+  "mood": "curious, calm",
+  "scenes": [
+    {
+      "id": "scene_001",
+      "beat": "hook",
+      "description": "Photo of a real rainbow",
+      "narration": "Sunlight looks white. So how does rain make a rainbow?",
+      "visual_prompt": "Photograph of a full rainbow arc over a town under a dark sky",
+      "camera_movement": "zoom-in",
+      "hold": 4.6
+    },
+    {
+      "id": "scene_002",
+      "beat": "explanation",
+      "description": "White light is many colors",
+      "narration": "White light is really a mix of colors, blended together.",
+      "visual_prompt": "Diagram: a white beam fanning out into a band of colors",
+      "camera_movement": "static",
+      "hold": 5.9
+    },
+    {
+      "id": "scene_003",
+      "beat": "explanation",
+      "description": "Refraction on the way in",
+      "narration": "Entering a raindrop, sunlight slows down and bends. That is refraction.",
+      "visual_prompt": "Diagram: a ray entering a round raindrop and bending, labelled Refraction",
+      "camera_movement": "static",
+      "hold": 7.5
+    },
+    {
+      "id": "scene_004",
+      "beat": "explanation",
+      "description": "Colors separate",
+      "narration": "Each color bends a little differently, so the colors spread apart.",
+      "visual_prompt": "Diagram: inside the raindrop the ray splits into red and violet paths",
+      "camera_movement": "static",
+      "hold": 6.3
+    },
+    {
+      "id": "scene_005",
+      "beat": "explanation",
+      "description": "Reflection and exit",
+      "narration": "Some light bounces off the back, then bends again on the way out.",
+      "visual_prompt": "Diagram: the colored rays reflect off the back of the drop and leave from the front",
+      "camera_movement": "static",
+      "hold": 6.6
+    },
+    {
+      "id": "scene_006",
+      "beat": "explanation",
+      "description": "The angle",
+      "narration": "Red comes out at about 42 degrees, violet at about 40.",
+      "visual_prompt": "Diagram: sunlight in, red ray leaving at 42 degrees and violet at 40 degrees",
+      "camera_movement": "static",
+      "hold": 6.9
+    },
+    {
+      "id": "scene_007",
+      "beat": "example",
+      "description": "Many drops make the arc",
+      "narration": "So each color reaches you from different drops. Together, they draw the arc.",
+      "visual_prompt": "Diagram: a high drop sends red and a lower drop sends violet to one observer, forming an arc",
+      "camera_movement": "static",
+      "sound_effects": [
+        "chime"
+      ],
+      "hold": 7.3
+    },
+    {
+      "id": "scene_008",
+      "beat": "example",
+      "description": "Where to look",
+      "narration": "To see one, put the sun behind you, with rain in front.",
+      "visual_prompt": "Diagram: side view with the sun at the left, a person in the middle, rain and a rainbow at the right",
+      "camera_movement": "static",
+      "hold": 6.0
+    },
+    {
+      "id": "scene_009",
+      "beat": "conclusion",
+      "description": "It is a circle",
+      "narration": "It is really a circle, and from a plane you might see it all.",
+      "visual_prompt": "Diagram: a whole circular rainbow, its lower half dashed below a ground line, a small plane above",
+      "camera_movement": "static",
+      "hold": 6.0
+    }
+  ]
+}

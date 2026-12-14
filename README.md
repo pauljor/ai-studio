@@ -58,7 +58,8 @@ Four ready-made examples of one engine:
 | `example-social` | Short-form entertainment | Motion graphics | Fast conversational | 9:16 |
 | `example-historical` | Documentary | Vintage cinematic | Third person | 16:9 |
 
-The visual style shapes the prompts, camera moves and colour grade. How the pictures really
+The default style is `chalkboard` (chalkboard motion graphics, chalk captions, curious science-lab music mood).
+The visual style shapes the prompts, camera moves and colour grade, and can set caption style and music mood. How the pictures really
 look depends on the image or video model, or on the files you supply.
 
 ## Commands

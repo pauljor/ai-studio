@@ -1,0 +1,13 @@
+{
+  "label": "Chalkboard motion graphics",
+  "prompt": "chalkboard motion graphics, hand-drawn chalk lines on a dark green board, pastel chalk colours, simple infographic layout",
+  "lighting": "flat",
+  "color_grade": "none",
+  "camera_movements": [
+    "static",
+    "zoom-in"
+  ],
+  "negative_prompt": "photorealistic, 3d render, glossy",
+  "subtitle_style": "chalk",
+  "music_style": "curious science lab, light and playful, gentle discovery"
+}
